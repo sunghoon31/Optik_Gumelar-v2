@@ -116,6 +116,33 @@
         </div>
     </div>
 
+    <!-- Grafik Analitik Transaksi & Stok 4 Cabang -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i class="bi bi-bar-chart-fill text-teal-700"></i> Perbandingan Omzet per Cabang
+                </h4>
+                <span class="text-xs bg-teal-50 text-teal-700 font-semibold px-2.5 py-1 rounded-full">Real-time</span>
+            </div>
+            <div class="relative" style="height: 240px;">
+                <canvas id="branchRevenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i class="bi bi-pie-chart-fill text-teal-700"></i> Distribusi Persediaan Stok per Cabang
+                </h4>
+                <span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-full">Unit Barang</span>
+            </div>
+            <div class="relative" style="height: 240px;">
+                <canvas id="branchStockChart"></canvas>
+            </div>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 lg:col-span-1">
             <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="bi bi-lightning-charge text-amber-500"></i> Aksi Cepat</h3>
@@ -274,6 +301,83 @@
             </div>
         </div>
     </div>
+@endif
+
+@if($role === 'ADMIN' || $role === 'KARYAWAN')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const branchNames = @json(($branchStats ?? collect())->pluck('name'));
+            const branchRevenues = @json(($branchStats ?? collect())->pluck('revenue'));
+            const branchStocks = @json(($branchStats ?? collect())->pluck('total_stock'));
+
+            // Chart Omzet
+            const ctxRev = document.getElementById('branchRevenueChart');
+            if (ctxRev && branchNames.length > 0) {
+                new Chart(ctxRev, {
+                    type: 'bar',
+                    data: {
+                        labels: branchNames,
+                        datasets: [{
+                            label: 'Omzet (Rp)',
+                            data: branchRevenues,
+                            backgroundColor: ['#0d9488', '#0891b2', '#0284c7', '#4f46e5'],
+                            borderRadius: 8,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return 'Rp ' + Number(ctx.raw).toLocaleString('id-ID');
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Rp ' + (value >= 1000000 ? (value/1000000) + 'jt' : value.toLocaleString('id-ID'));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart Stok
+            const ctxStock = document.getElementById('branchStockChart');
+            if (ctxStock && branchNames.length > 0) {
+                new Chart(ctxStock, {
+                    type: 'doughnut',
+                    data: {
+                        labels: branchNames,
+                        datasets: [{
+                            data: branchStocks,
+                            backgroundColor: ['#0d9488', '#06b6d4', '#3b82f6', '#6366f1'],
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 @endif
 
 @endsection

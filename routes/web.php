@@ -77,6 +77,32 @@ Route::middleware('auth')->group(function () {
         $allOrdersCount = \App\Models\Order::count();
         $branches = \App\Models\Branch::withCount(['orders'])->get();
 
+        $branchStats = \App\Models\Branch::withCount(['orders'])
+            ->with(['stocks'])
+            ->get()
+            ->map(function ($branch) {
+                $totalStock = $branch->stocks->sum('stock');
+                $revenue = \App\Models\Order::where('status', 'selesai')
+                    ->where(function ($q) use ($branch) {
+                        $q->where('branch_id', $branch->code)->orWhere('branch_id', (string) $branch->id);
+                    })
+                    ->sum('total_price');
+                return [
+                    'id' => $branch->id,
+                    'name' => $branch->name,
+                    'code' => $branch->code,
+                    'orders_count' => $branch->orders_count,
+                    'total_stock' => $totalStock,
+                    'revenue' => $revenue,
+                ];
+            });
+
+        $orderStatusCounts = [
+            'pending' => \App\Models\Order::where('status', 'pending')->count(),
+            'selesai' => \App\Models\Order::where('status', 'selesai')->count(),
+            'batal' => \App\Models\Order::where('status', 'batal')->count(),
+        ];
+
         $role = $user?->role ?? 'PELANGGAN';
 
         $customerOrders = $user && $user->role === 'PELANGGAN'
@@ -105,7 +131,9 @@ Route::middleware('auth')->group(function () {
             'branchOrder',
             'totalRevenue',
             'allOrdersCount',
-            'branches'
+            'branches',
+            'branchStats',
+            'orderStatusCounts'
         ));
     });
 
