@@ -35,6 +35,7 @@
             <a href="/tentang-kami" class="text-slate-600 hover:text-teal-700 font-medium transition">Tentang Kami</a>
             <a href="{{ route('info-lensa') }}" class="text-slate-600 hover:text-teal-700 font-medium transition">Info Lensa</a>
             @auth
+            <a href="/orders" class="text-slate-600 hover:text-teal-700 font-medium transition">Pesanan Saya</a>
             <a href="/dashboard" class="text-slate-600 hover:text-teal-700 font-medium transition">Dashboard</a>
             <a href="{{ route('settings.profile.edit') }}" class="text-slate-600 hover:text-teal-700 font-medium transition">Pengaturan</a>
             @else
@@ -57,6 +58,7 @@
                 <a href="/tentang-kami" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Tentang Kami</a>
                 <a href="{{ route('info-lensa') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Info Lensa</a>
                 @auth
+                <a href="/orders" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Pesanan Saya</a>
                 <a href="/dashboard" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Dashboard</a>
                 <a href="{{ route('settings.profile.edit') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Pengaturan</a>
                 @else
