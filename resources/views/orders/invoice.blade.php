@@ -231,7 +231,7 @@
                 <span class="label">Nama</span><span>{{ $customer->name ?? 'Pelanggan' }}</span>
                 <span class="label">Alamat</span><span>{{ $orders->first()?->customer_address ?: $customer->address ?: '________________________________________' }}</span>
                 <span class="label">HP</span><span>{{ $orders->first()?->customer_phone ?: $customer->phone ?: '________________________________________' }}</span>
-                <span class="label">Rencana</span><span>{{ $orders->first()?->planned_visit_date ? \Illuminate\Support\Carbon::parse($orders->first()->planned_visit_date)->format('d-m-Y') : '________________' }}</span>
+                <span class="label">Rencana</span><span>{{ ($orders->first()?->planned_visit_day ? $orders->first()->planned_visit_day . ', ' : '') . ($orders->first()?->planned_visit_date ? \Illuminate\Support\Carbon::parse($orders->first()->planned_visit_date)->format('d-m-Y') : '________________') . ($orders->first()?->planned_visit_time ? ' (' . substr($orders->first()->planned_visit_time, 0, 5) . ' WIB)' : '') }}</span>
             </div>
             <table class="prescription">
                 <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AX</th><th>PD</th></tr></thead>
@@ -306,7 +306,8 @@
                 <p><span class="label">Cabang</span> {{ $orderBranch }}</p>
             @endif
             <p><span class="label">No. Transaksi</span> {{ $transactionCode }}</p>
-            <p><span class="label">Status</span> {{ strtoupper($orders->first()?->status ?? 'pending') }}</p>
+            <p><span class="label">Pembayaran</span> {{ strtoupper(str_replace('_', ' ', $orders->first()?->payment_method ?? 'bayar di toko')) }} ({{ strtoupper($orders->first()?->payment_status === 'paid' || $orders->first()?->status === 'selesai' ? 'LUNAS' : 'PENDING') }})</p>
+            <p><span class="label">Status Pesanan</span> {{ strtoupper($orders->first()?->status ?? 'pending') }}</p>
             <div class="status">TERIMA KASIH</div>
             <div class="signature"><span>Optik Gumelar</span><span>Pelanggan</span></div>
         </section>

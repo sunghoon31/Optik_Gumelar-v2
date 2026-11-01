@@ -14,8 +14,8 @@
 <body class="bg-slate-50 min-h-screen flex flex-col">
 
     <!-- NAVBAR -->
-    <nav class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div class="flex justify-between items-center px-6 lg:px-10 py-4">
+    <nav class="store-nav fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div class="store-nav-inner flex justify-between items-center px-6 lg:px-10 py-4">
         <div>
             <a href="/" class="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                 <img src="{{ asset('logo.png') }}" alt="Logo Optik Gumelar" class="h-10 w-10 object-contain">
@@ -24,24 +24,13 @@
         </div>
 
         <!-- Desktop Menu -->
-        <div class="hidden md:flex space-x-7 items-center">
+        <div class="store-nav-links hidden md:flex space-x-7 items-center">
             <a href="/" class="text-slate-600 hover:text-teal-700 font-medium transition">Beranda</a>
 
-            <!-- Dropdown: Produk -->
-            <div class="relative">
-    <button type="button" onclick="toggleProdukDropdown()" id="produk-toggle" class="text-slate-600 hover:text-slate-900 font-medium transition flex items-center gap-1">
-        Produk
-        <svg id="produk-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-    </button>
-
-    <div id="produk-dropdown" class="hidden absolute left-0 top-full mt-3 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-2 z-50">
-        <a href="/produk/frame" class="block px-4 py-2 text-sm text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Frame</a>
-        <a href="/produk/lensa" class="block px-4 py-2 text-sm text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Lensa</a>
-        <a href="/produk/aksesoris" class="block px-4 py-2 text-sm text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Aksesoris</a>
-    </div>
-</div>
+            <!-- Menu Produk Terpadu -->
+            <a href="{{ route('products.index') }}" class="text-slate-600 hover:text-teal-700 font-medium transition flex items-center gap-1.5">
+                <i class="bi bi-grid text-sm"></i> Produk
+            </a>
 
             <a href="/tentang-kami" class="text-slate-600 hover:text-teal-700 font-medium transition">Tentang Kami</a>
             <a href="{{ route('info-lensa') }}" class="text-slate-600 hover:text-teal-700 font-medium transition">Info Lensa</a>
@@ -61,12 +50,10 @@
         </button>
         </div>
 
-        <div id="mobile-menu" class="hidden border-t border-slate-100 bg-white px-6 pb-5 pt-3 md:hidden">
+        <div id="mobile-menu" class="store-mobile-menu hidden border-t border-slate-100 bg-white px-6 pb-5 pt-3 md:hidden">
             <div class="grid gap-1 text-sm font-semibold">
                 <a href="/" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Beranda</a>
-                <a href="/produk/frame" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Frame</a>
-                <a href="/produk/lensa" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Lensa</a>
-                <a href="/produk/aksesoris" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Aksesoris</a>
+                <a href="{{ route('products.index') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700 font-semibold"><i class="bi bi-grid me-2"></i>Produk</a>
                 <a href="/tentang-kami" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Tentang Kami</a>
                 <a href="{{ route('info-lensa') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Info Lensa</a>
                 @auth
@@ -87,7 +74,7 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="bg-[#132f3d] text-slate-300 pt-16 pb-8 mt-auto">
+    <footer class="store-footer bg-[#132f3d] text-slate-300 pt-16 pb-8 mt-auto">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                 <div class="space-y-6">
@@ -122,8 +109,8 @@
                 <div>
                     <h3 class="text-white font-semibold mb-6">Hubungi Kami</h3>
                     <ul class="space-y-4 text-sm text-slate-400">
-                        <li>📍 Perum Griya Bandung Asri Barat (GBA Barat) Blok C3 No. 07, Bandung</li>
-                        <li>📞 +62 813-1329-3991</li>
+                        <li>📍 Jl. Raya Cipadung No.115, Cipadung Wetan, Kec. Cibiru, Kota Bandung, Jawa Barat 40614</li>
+                        <li>📞 +62 813-1384-2963</li>
                         <li>✉️ info@optikgumelar.com</li>
                     </ul>
                 </div>

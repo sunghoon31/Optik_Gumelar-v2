@@ -33,16 +33,27 @@
                 'harga' => $accessory->price,
             ];
         }
+
     @endphp
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach ($accessoryCatalog as $item)
         <div class="group bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg transition">
             <div class="aspect-[4/3] bg-slate-100 flex items-center justify-center">
-                <svg class="w-14 h-14 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <rect x="4" y="6" width="16" height="12" rx="2" />
-                    <path d="M8 10h8M8 14h5" />
-                </svg>
+                @if ($image = \App\Services\ProductImageCatalog::pathFor('accessory', $item['nama']))
+                    <img
+                        src="{{ asset($image) }}"
+                        alt="{{ $item['nama'] }}"
+                        class="h-full w-full object-contain p-4"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                @else
+                    <svg class="w-14 h-14 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <rect x="4" y="6" width="16" height="12" rx="2" />
+                        <path d="M8 10h8M8 14h5" />
+                    </svg>
+                @endif
             </div>
             <div class="p-5">
                 <span class="text-xs font-medium text-sky-600 bg-sky-50 px-2 py-1 rounded-full">Aksesoris</span>
@@ -50,9 +61,11 @@
                 <p class="text-sm text-slate-500 mt-1">{{ $item['deskripsi'] }}</p>
                 <div class="mt-4 flex flex-col gap-3">
                     <span class="font-bold text-slate-900">Rp {{ number_format($item['harga'], 0, ',', '.') }}</span>
-                    <a href="{{ config('products.inventory_spreadsheet_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900">
-                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Lihat detail stok
-                    </a>
+                    @if (auth()->check() && in_array(auth()->user()->role, ['ADMIN', 'KARYAWAN'], true))
+                        <a href="{{ config('products.inventory_spreadsheet_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900">
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Lihat detail stok
+                        </a>
+                    @endif
                     <div class="grid grid-cols-2 gap-2">
                         <form action="{{ route('cart.add') }}" method="POST" class="ajax-cart-form">
                             @csrf

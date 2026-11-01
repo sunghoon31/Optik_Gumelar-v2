@@ -42,35 +42,77 @@
 </div>
 
 @if($role === 'ADMIN')
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+    <!-- Statistik Utama Admin -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Omzet</p>
+                    <h3 class="text-2xl font-extrabold text-teal-800 mt-1">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
+                </div>
+                <div class="bg-teal-50 text-teal-700 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-cash-stack"></i></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Transaksi</p>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mt-1">{{ $allOrdersCount }}</h3>
+                </div>
+                <div class="bg-blue-50 text-blue-600 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-receipt"></i></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Produk</p>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mt-1">{{ $totalProducts }}</h3>
+                </div>
+                <div class="bg-emerald-50 text-emerald-600 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-box-seam"></i></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total User</p>
-                    <h3 class="text-3xl font-extrabold text-slate-800 mt-2">{{ $totalUsers }}</h3>
+                    <h3 class="text-2xl font-extrabold text-slate-800 mt-1">{{ $totalUsers }}</h3>
                 </div>
-                <div class="bg-blue-50 text-blue-600 w-12 h-12 rounded-2xl flex items-center justify-center text-xl"><i class="bi bi-people-fill"></i></div>
+                <div class="bg-purple-50 text-purple-600 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-people-fill"></i></div>
             </div>
         </div>
+    </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Lensa</p>
-                    <h3 class="text-3xl font-extrabold text-slate-800 mt-2">{{ $totalLenses }}</h3>
-                </div>
-                <div class="bg-amber-50 text-amber-600 w-12 h-12 rounded-2xl flex items-center justify-center text-xl"><i class="bi bi-circle-square"></i></div>
-            </div>
+    <!-- Ringkasan 4 Cabang Optik Gumelar -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                <i class="bi bi-geo-alt-fill text-teal-700"></i> Status & Persediaan 4 Cabang
+            </h3>
+            <a href="{{ route('stocks.index') }}" class="text-xs font-bold text-teal-700 hover:text-teal-900">Lihat Semua Stok & Mutasi &rarr;</a>
         </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Frame</p>
-                    <h3 class="text-3xl font-extrabold text-slate-800 mt-2">{{ $totalFrames }}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @foreach($branches as $b)
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:border-teal-600 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-teal-700 uppercase tracking-wider">{{ $b->code }}</span>
+                            <span class="badge bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold">{{ $b->orders_count }} Pesanan</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base mt-2">{{ $b->name }}</h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-1">{{ $b->address }}</p>
+                        <p class="text-xs text-slate-400 mt-0.5"><i class="bi bi-telephone me-1"></i>{{ $b->phone }}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <a href="{{ route('stocks.index', ['branch_id' => $b->id]) }}" class="text-xs font-bold text-teal-700 hover:underline">
+                            <i class="bi bi-boxes me-1"></i>Cek Stok Cabang
+                        </a>
+                        <i class="bi bi-arrow-right text-slate-400 text-xs"></i>
+                    </div>
                 </div>
-                <div class="bg-emerald-50 text-emerald-600 w-12 h-12 rounded-2xl flex items-center justify-center text-xl"><i class="bi bi-eyeglasses"></i></div>
-            </div>
+            @endforeach
         </div>
     </div>
 
@@ -127,6 +169,7 @@
             <div class="space-y-3">
                 <a href="/lenses" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-circle-square"></i> Kelola Lensa</span><i class="bi bi-chevron-right text-xs"></i></a>
                 <a href="/frames" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-eyeglasses"></i> Kelola Frame</span><i class="bi bi-chevron-right text-xs"></i></a>
+                <a href="{{ route('stocks.index') }}" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-slate-600 hover:text-teal-700 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-boxes"></i> Detail Stok Cabang Saya</span><i class="bi bi-chevron-right text-xs"></i></a>
                 <a href="/orders" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-receipt"></i> Kelola Pesanan</span><i class="bi bi-chevron-right text-xs"></i></a>
             </div>
         </div>

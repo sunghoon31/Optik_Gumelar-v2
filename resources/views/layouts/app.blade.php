@@ -9,10 +9,10 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="admin-page bg-slate-50 text-slate-800">
 
     <!-- Slim Navbar -->
-    <nav class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 fixed top-0 w-full z-50 h-16 flex items-center justify-between px-5 md:px-8 shadow-sm">
+    <nav class="admin-topbar bg-white/95 backdrop-blur-md border-b border-slate-200/80 fixed top-0 w-full z-50 h-16 flex items-center justify-between px-5 md:px-8 shadow-sm">
         <div class="flex items-center gap-4">
             <a href="/" class="no-underline flex items-center gap-2"><img src="{{ asset('logo.png') }}" alt="Logo Optik Gumelar" class="h-10 w-10 object-contain"><span class="font-bold text-slate-900 text-lg">Optik <span class="text-teal-700">Gumelar</span></span></a>
             <span class="hidden sm:inline text-slate-300">/</span>
@@ -35,10 +35,10 @@
     @include('components.floating-cart')
 
     <!-- Main Wrapper -->
-    <div class="flex pt-16 min-h-screen">
+    <div class="admin-layout flex pt-16 min-h-screen">
 
         <!-- Sidebar -->
-        <aside class="w-60 shrink-0 bg-[#132f3d] text-slate-300 p-4 space-y-8">
+        <aside class="admin-sidebar w-60 shrink-0 bg-[#132f3d] text-slate-300 p-4 space-y-8">
             <div class="space-y-1">
                 <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Menu</p>
                 
@@ -49,6 +49,7 @@
                     ];
 
                     if (in_array($role, ['ADMIN', 'KARYAWAN'])) {
+                        $menu[] = ['url' => '/stocks', 'icon' => 'bi-boxes', 'label' => 'Detail Stok & Mutasi'];
                         $menu[] = ['url' => '/lenses', 'icon' => 'bi-circle-square', 'label' => 'Manajemen Lensa'];
                         $menu[] = ['url' => '/frames', 'icon' => 'bi-eyeglasses', 'label' => 'Manajemen Frame'];
                         $menu[] = ['url' => '/accessories', 'icon' => 'bi-box-seam', 'label' => 'Manajemen Aksesoris'];
@@ -70,11 +71,11 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 overflow-y-auto p-4 md:p-8">
+        <main class="admin-main flex-1 overflow-y-auto p-4 md:p-8">
             <div class="max-w-7xl mx-auto">
 
                 <!-- Main Card -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 md:p-8">
+                <div class="admin-content-card bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 md:p-8">
                     @yield('content')
                 </div>
 

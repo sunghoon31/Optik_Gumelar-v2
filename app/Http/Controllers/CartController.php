@@ -7,6 +7,7 @@ use App\Models\Frame;
 use App\Models\Lens;
 use App\Models\Order;
 use App\Services\CatalogProductService;
+use App\Services\ProductImageCatalog;
 use App\Services\ProductCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,11 @@ class CartController extends Controller
     public function index(Request $request)
     {
         $cart = $request->session()->get('cart', []);
+        foreach ($cart as &$item) {
+            $item['image'] = ProductImageCatalog::pathFor($item['product_type'], $item['name']);
+        }
+        unset($item);
+
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
         return view('cart.index', compact('cart', 'total'));
@@ -31,9 +37,11 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1|max:99',
         ]);
 
-        $productKey = $validated['product_key'] ?? 'db-' . $validated['product_id'];
-        $product = $this->catalog()[$validated['product_type']][$productKey] ?? null;
-        abort_unless($product, 404);
+        [$productKey, $product] = $this->resolveProduct(
+            $validated['product_type'],
+            $validated['product_key'] ?? null,
+            $validated['product_id'] ?? null
+        );
 
         $cart = $request->session()->get('cart', []);
         $key = $validated['product_type'] . '-' . $productKey;
@@ -48,6 +56,7 @@ class CartController extends Controller
                 'category' => $product['category'],
                 'price' => $product['price'],
                 'quantity' => $validated['quantity'],
+                'image' => ProductImageCatalog::pathFor($validated['product_type'], $product['name']),
             ];
         }
 
@@ -72,9 +81,11 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1|max:99',
         ]);
 
-        $productKey = $validated['product_key'] ?? 'db-' . $validated['product_id'];
-        $product = $this->catalog()[$validated['product_type']][$productKey] ?? null;
-        abort_unless($product, 404);
+        [$productKey, $product] = $this->resolveProduct(
+            $validated['product_type'],
+            $validated['product_key'] ?? null,
+            $validated['product_id'] ?? null
+        );
 
         $request->session()->put('direct_buy', [
             'product_type' => $validated['product_type'],
@@ -171,5 +182,29 @@ class CartController extends Controller
         }
 
         return $catalog;
+    }
+
+    private function resolveProduct(string $type, ?string $productKey, ?int $productId): array
+    {
+        if ($productKey === null && $productId !== null) {
+            $modelClass = match ($type) {
+                'lens' => Lens::class,
+                'frame' => Frame::class,
+                'accessory' => Accessory::class,
+            };
+
+            $model = $modelClass::find($productId);
+            abort_unless($model, 404);
+
+            $productKey = $model->catalog_key ?: 'db-' . $model->id;
+        }
+
+        $product = $productKey !== null
+            ? ($this->catalog()[$type][$productKey] ?? null)
+            : null;
+
+        abort_unless($product, 404);
+
+        return [$productKey, $product];
     }
 }

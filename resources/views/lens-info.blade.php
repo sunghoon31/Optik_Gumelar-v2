@@ -34,8 +34,8 @@
 
         <div class="mt-10 text-center">
             <p class="text-sm text-slate-500 mb-4">Untuk menentukan pilihan yang tepat, konsultasikan kebutuhan dan resep Anda dengan optik.</p>
-            <a href="/produk/lensa" class="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800 transition">
-                Lihat Produk Lensa <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <a href="{{ route('products.index', ['category' => 'lens']) }}" class="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800 transition shadow-sm">
+                Lihat Katalog Lensa & Stok Cabang <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
         </div>
     </section>

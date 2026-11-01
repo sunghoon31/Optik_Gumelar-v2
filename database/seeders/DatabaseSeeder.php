@@ -44,5 +44,7 @@ class DatabaseSeeder extends Seeder
                 'role' => 'PELANGGAN',
             ]
         );
+
+        $this->call(BranchAndStockSeeder::class);
     }
 }

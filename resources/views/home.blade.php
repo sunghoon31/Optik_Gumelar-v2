@@ -188,8 +188,8 @@
                 <a class="bg-white text-sky-600 px-8 py-3 rounded-full font-bold hover:bg-slate-100 transition" href="https://wa.me/6281313293991" target="_blank" rel="noopener noreferrer">
                     Hubungi Kami
                 </a>
-                <a href="/produk/frame" class="bg-transparent border border-white px-8 py-3 rounded-full font-bold hover:bg-white/10 transition">
-                    Lihat Produk
+                <a href="{{ route('products.index') }}" class="bg-transparent border border-white px-8 py-3 rounded-full font-bold hover:bg-white/10 transition">
+                    Lihat Semua Produk
                 </a>
             </div>
         </div>

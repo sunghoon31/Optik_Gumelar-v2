@@ -25,10 +25,16 @@ class Order extends Model
         'customer_address',
         'customer_phone',
         'quantity',
+        'planned_visit_day',
         'planned_visit_date',
+        'planned_visit_time',
         'prescription',
         'notes',
         'status',
+        'payment_method',
+        'payment_status',
+        'payment_receipt',
+        'stock_deducted',
         'total_price',
     ];
 
@@ -36,12 +42,18 @@ class Order extends Model
     {
         return [
             'prescription' => 'array',
+            'stock_deducted' => 'boolean',
         ];
     }
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function branchRecord()
+    {
+        return $this->belongsTo(Branch::class, 'branch_id', 'code');
     }
 
     public function lens()

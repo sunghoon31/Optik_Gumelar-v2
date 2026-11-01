@@ -5,6 +5,8 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -26,6 +28,7 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
+        'branch_id',
     ];
 
     /**
@@ -49,5 +52,30 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'user_id');
+    }
+
+    public function stockLogs(): HasMany
+    {
+        return $this->hasMany(StockLog::class, 'user_id');
+    }
+
+    public function isMasterAdmin(): bool
+    {
+        return $this->role === 'ADMIN';
+    }
+
+    public function isKaryawan(): bool
+    {
+        return $this->role === 'KARYAWAN';
     }
 }

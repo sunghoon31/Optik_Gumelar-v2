@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Accessory;
+use App\Models\Branch;
+use App\Models\BranchStock;
 use App\Models\Frame;
 use App\Models\Lens;
 use App\Models\Order;
+use App\Models\StockLog;
 use App\Services\CatalogProductService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -19,9 +24,22 @@ class OrderController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'PELANGGAN') {
-            $orders = Order::where('user_id', $user->id)->with(['lens', 'frame', 'accessory'])->latest()->get();
+            $orders = Order::where('user_id', $user->id)
+                ->with(['lens', 'frame', 'accessory', 'branchRecord'])
+                ->latest()
+                ->get();
+        } elseif ($user->role === 'KARYAWAN' && $user->branch_id) {
+            // Karyawan hanya mengelola pesanan cabangnya sendiri
+            $branchCode = $user->branch?->code;
+            $orders = Order::where('branch_id', $branchCode)
+                ->with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])
+                ->latest()
+                ->get();
         } else {
-            $orders = Order::with(['user', 'lens', 'frame', 'accessory'])->latest()->get();
+            // Admin mengelola seluruh pesanan
+            $orders = Order::with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])
+                ->latest()
+                ->get();
         }
 
         return view('orders.index', compact('orders'));
@@ -41,7 +59,7 @@ class OrderController extends Controller
                 ->get()
             : Order::whereKey($order->id)->with('user')->get();
 
-        $branch = config('branches.' . $order->branch_id);
+        $branch = Branch::where('code', $order->branch_id)->first() ?? config('branches.' . $order->branch_id);
 
         return view('orders.invoice', [
             'orders' => $orders,
@@ -63,19 +81,33 @@ class OrderController extends Controller
 
         $total = collect($items)->sum(fn ($item) => $item['price'] * $item['quantity']);
 
-        $branches = config('branches');
+        // Mengambil seluruh cabang aktif dari database
+        $branches = Branch::all()->keyBy('code')->toArray();
+        if (empty($branches)) {
+            $branches = config('branches');
+        }
 
         return view('checkout', compact('items', 'total', 'branches'));
     }
 
     public function confirmCheckout(Request $request, CatalogProductService $catalogProducts)
     {
+        $branchCodes = Branch::pluck('code')->toArray();
+        if (empty($branchCodes)) {
+            $branchCodes = array_keys(config('branches'));
+        }
+
         $request->validate([
             'terms' => 'accepted',
             'notes' => 'nullable|string|max:500',
-            'branch_id' => ['required', 'string', Rule::in(array_keys(config('branches')))],
+            'branch_id' => ['required', 'string', Rule::in($branchCodes)],
             'buyer_latitude' => 'required|numeric|between:-90,90',
             'buyer_longitude' => 'required|numeric|between:-180,180',
+            'planned_visit_day' => 'nullable|string|max:20',
+            'planned_visit_date' => 'nullable|date',
+            'planned_visit_time' => 'nullable|string',
+            'payment_method' => 'nullable|in:bayar_di_toko,qris',
+            'payment_receipt' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'terms.accepted' => 'Anda harus menyetujui syarat pembelian terlebih dahulu.',
             'branch_id.required' => 'Pilih cabang sebelum membuat pesanan.',
@@ -91,15 +123,31 @@ class OrderController extends Controller
         }
 
         $transactionCode = 'TRX-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(5));
-        $branch = config('branches.' . $request->branch_id);
-        $distance = $this->distanceInKilometers(
-            (float) $request->buyer_latitude,
-            (float) $request->buyer_longitude,
-            $branch['latitude'],
-            $branch['longitude']
-        );
+        
+        $branch = Branch::where('code', $request->branch_id)->first();
+        $branchName = $branch ? $branch->name : (config("branches.{$request->branch_id}.name") ?? 'Optik Gumelar');
+        $branchLat = $branch ? $branch->latitude : (config("branches.{$request->branch_id}.latitude") ?? -6.934);
+        $branchLng = $branch ? $branch->longitude : (config("branches.{$request->branch_id}.longitude") ?? 107.72);
 
-        DB::transaction(function () use ($items, $transactionCode, $branch, $distance, $request, $catalogProducts) {
+        $buyerLat = (float) ($request->buyer_latitude ?? -6.934);
+        $buyerLng = (float) ($request->buyer_longitude ?? 107.72);
+
+        $distance = $this->distanceInKilometers($buyerLat, $buyerLng, (float) $branchLat, (float) $branchLng);
+
+        // Upload bukti pembayaran jika diunggah
+        $receiptPath = null;
+        if ($request->hasFile('payment_receipt')) {
+            $receiptPath = $request->file('payment_receipt')->store('receipts', 'public');
+        }
+
+        $paymentMethod = $request->payment_method ?: 'bayar_di_toko';
+        $plannedDay = $request->planned_visit_day ?: now()->isoFormat('dddd');
+        $plannedDate = $request->planned_visit_date ?: now()->toDateString();
+        $plannedTime = $request->planned_visit_time ?: now()->format('H:i');
+
+        $paymentStatus = $receiptPath ? 'pending' : 'unpaid';
+
+        DB::transaction(function () use ($items, $transactionCode, $branchName, $distance, $request, $receiptPath, $paymentStatus, $paymentMethod, $plannedDay, $plannedDate, $plannedTime, $buyerLat, $buyerLng, $catalogProducts) {
             $customer = $request->user();
 
             foreach ($items as $item) {
@@ -114,15 +162,22 @@ class OrderController extends Controller
                     'product_category' => $item['category'],
                     'transaction_code' => $transactionCode,
                     'branch_id' => $request->branch_id,
-                    'branch_name' => $branch['name'],
+                    'branch_name' => $branchName,
                     'branch_distance_km' => $distance,
-                    'buyer_latitude' => $request->buyer_latitude,
-                    'buyer_longitude' => $request->buyer_longitude,
+                    'buyer_latitude' => $buyerLat,
+                    'buyer_longitude' => $buyerLng,
                     'customer_address' => $customer->address,
                     'customer_phone' => $customer->phone,
                     'quantity' => $item['quantity'],
-                    'notes' => $request->notes ?: 'Harus datang ke toko untuk konfirmasi pesanan.',
+                    'planned_visit_day' => $plannedDay,
+                    'planned_visit_date' => $plannedDate,
+                    'planned_visit_time' => $plannedTime,
+                    'notes' => $request->notes ?: 'Kunjungan untuk fitting & konfirmasi pesanan.',
                     'status' => 'pending',
+                    'payment_method' => $paymentMethod,
+                    'payment_status' => $paymentStatus,
+                    'payment_receipt' => $receiptPath,
+                    'stock_deducted' => false,
                     'total_price' => $item['price'] * $item['quantity'],
                 ]);
             }
@@ -131,20 +186,24 @@ class OrderController extends Controller
         $request->session()->forget('direct_buy');
         $request->session()->forget('cart');
 
-        return redirect('/dashboard')->with('success', 'Pesanan berhasil dibuat. Cabang pilihan: ' . $branch['name'] . ' (' . number_format($distance, 2) . ' km dari lokasi Anda).');
+        return redirect('/dashboard')->with('success', 'Pesanan ' . $transactionCode . ' berhasil dibuat di ' . $branchName . '. Silakan berkunjung sesuai jadwal atau lakukan pembayaran jika memilih transfer QRIS.');
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'product_type' => 'required|in:lens,frame',
+            'product_type' => 'required|in:lens,frame,accessory',
             'product_id' => 'required|integer',
             'quantity' => 'required|integer|min:1',
-            'planned_visit_date' => 'required|date|after_or_equal:today',
+            'planned_visit_date' => 'nullable|date',
             'notes' => 'nullable|string|max:500',
         ]);
 
-        $modelClass = $request->product_type === 'lens' ? Lens::class : Frame::class;
+        $modelClass = match ($request->product_type) {
+            'lens' => Lens::class,
+            'accessory' => Accessory::class,
+            default => Frame::class,
+        };
         $product = $modelClass::findOrFail($request->product_id);
 
         if ($product->stock < $request->quantity) {
@@ -159,12 +218,16 @@ class OrderController extends Controller
             'user_id' => Auth::id(),
             'product_type' => $request->product_type,
             'product_id' => $product->id,
-            'customer_address' => $request->user()->address,
-            'customer_phone' => $request->user()->phone,
+            'product_name' => $product->name ?? ($product->brand . ' ' . ($product->model ?? '')),
+            'customer_address' => $request->user()?->address,
+            'customer_phone' => $request->user()?->phone,
             'quantity' => $request->quantity,
             'planned_visit_date' => $request->planned_visit_date,
             'notes' => $request->notes ?: 'Harus datang ke toko untuk konfirmasi pesanan.',
             'status' => 'pending',
+            'payment_method' => 'bayar_di_toko',
+            'payment_status' => 'unpaid',
+            'stock_deducted' => false,
             'total_price' => $totalPrice,
         ]);
 
@@ -177,17 +240,137 @@ class OrderController extends Controller
             'status' => 'required|in:pending,selesai,batal',
         ]);
 
-        $statusData = [
-            'status' => $request->status,
+        $newStatus = $request->status;
+
+        // Ambil semua item dalam satu transaksi jika ada kode transaksi
+        $orders = $order->transaction_code
+            ? Order::where('transaction_code', $order->transaction_code)->get()
+            : collect([$order]);
+
+        DB::transaction(function () use ($orders, $newStatus) {
+            $actor = Auth::user();
+
+            foreach ($orders as $item) {
+                // JIKA STATUS SELESAI DAN STOK BELUM DIPOTONG -> POTONG STOK CABANG & PRODUK
+                if ($newStatus === 'selesai' && ! $item->stock_deducted) {
+                    $branch = Branch::where('code', $item->branch_id)->orWhere('id', $item->branch_id)->first();
+                    if (! $branch) {
+                        $branch = Branch::first();
+                        if (! $branch) {
+                            $branch = Branch::create([
+                                'code' => $item->branch_id ?: 'ciburaleng',
+                                'name' => 'Cabang ' . ucfirst($item->branch_id ?: 'Ciburaleng'),
+                                'address' => 'Bandung',
+                                'phone' => '081234567890',
+                                'latitude' => -6.9341,
+                                'longitude' => 107.7214,
+                            ]);
+                        }
+                    }
+                    $branchId = $branch->id;
+
+                    // 1. Kurangi BranchStock
+                    $branchStock = BranchStock::firstOrCreate(
+                        [
+                            'branch_id' => $branchId,
+                            'product_type' => $item->product_type,
+                            'product_id' => $item->product_id,
+                        ],
+                        ['stock' => 0]
+                    );
+
+                    $stockBefore = $branchStock->stock;
+                    $stockAfter = max(0, $stockBefore - $item->quantity);
+                    $branchStock->update(['stock' => $stockAfter]);
+
+                    // 2. Kurangi stok total di model produk induk
+                    $productModel = match ($item->product_type) {
+                        'frame' => Frame::find($item->product_id),
+                        'lens' => Lens::find($item->product_id),
+                        'accessory' => Accessory::find($item->product_id),
+                        default => null,
+                    };
+
+                    if ($productModel) {
+                        $productModel->decrement('stock', $item->quantity);
+                    }
+
+                    // 3. Catat di StockLog
+                    StockLog::create([
+                        'branch_id' => $branchId,
+                        'user_id' => $actor->id,
+                        'product_type' => $item->product_type,
+                        'product_id' => $item->product_id,
+                        'product_name' => $item->product_name ?: ($productModel?->name ?? 'Produk'),
+                        'type' => 'OUT',
+                        'quantity' => $item->quantity,
+                        'stock_before' => $stockBefore,
+                        'stock_after' => $stockAfter,
+                        'notes' => 'Pesanan Selesai (' . ($item->transaction_code ?: 'Order #' . $item->id) . ') oleh ' . $actor->name,
+                    ]);
+
+                    $item->stock_deducted = true;
+                    $item->payment_status = 'paid';
+                }
+
+                $item->status = $newStatus;
+                $item->save();
+            }
+        });
+
+        return redirect()->route('orders.index')->with('success', 'Status pesanan berhasil diperbarui menjadi ' . strtoupper($newStatus) . '.');
+    }
+
+    public function cancel(Order $order)
+    {
+        $user = Auth::user();
+
+        // Pelanggan hanya bisa membatalkan pesanannya sendiri yang masih pending
+        abort_unless($user->role === 'PELANGGAN' && $order->user_id === $user->id, 403);
+
+        if ($order->status !== 'pending') {
+            return back()->with('error', 'Pesanan yang sudah diproses tidak dapat dibatalkan.');
+        }
+
+        if ($order->transaction_code) {
+            Order::where('transaction_code', $order->transaction_code)->update(['status' => 'batal']);
+        } else {
+            $order->update(['status' => 'batal']);
+        }
+
+        return redirect()->route('orders.index')->with('success', 'Pesanan berhasil dibatalkan.');
+    }
+
+    public function pay(Request $request, Order $order)
+    {
+        $user = Auth::user();
+        abort_unless($user->role === 'PELANGGAN' && $order->user_id === $user->id, 403);
+
+        $request->validate([
+            'payment_method' => 'required|in:bayar_di_toko,qris',
+            'payment_receipt' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+        ]);
+
+        $receiptPath = $order->payment_receipt;
+        if ($request->hasFile('payment_receipt')) {
+            $receiptPath = $request->file('payment_receipt')->store('receipts', 'public');
+        }
+
+        $paymentStatus = ($request->payment_method === 'qris' && $receiptPath) ? 'pending' : 'unpaid';
+
+        $data = [
+            'payment_method' => $request->payment_method,
+            'payment_receipt' => $receiptPath,
+            'payment_status' => $paymentStatus,
         ];
 
         if ($order->transaction_code) {
-            Order::where('transaction_code', $order->transaction_code)->update($statusData);
+            Order::where('transaction_code', $order->transaction_code)->update($data);
         } else {
-            $order->update($statusData);
+            $order->update($data);
         }
 
-        return redirect()->route('orders.index')->with('success', 'Status pesanan berhasil diperbarui.');
+        return redirect()->route('orders.index')->with('success', 'Informasi pembayaran berhasil diperbarui.');
     }
 
     public function update(Request $request, Order $order)
@@ -218,15 +401,9 @@ class OrderController extends Controller
         ];
 
         if ($order->transaction_code) {
-            $orders = Order::where('transaction_code', $order->transaction_code)
+            Order::where('transaction_code', $order->transaction_code)
                 ->where('user_id', $order->user_id)
-                ->get();
-
-            DB::transaction(function () use ($orders, $orderData) {
-                foreach ($orders as $transactionOrder) {
-                    $transactionOrder->update($orderData);
-                }
-            });
+                ->update($orderData);
         } else {
             $order->update($orderData);
         }

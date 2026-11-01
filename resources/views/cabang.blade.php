@@ -79,10 +79,11 @@
                         <div class="h-72 sm:h-80">
                             <iframe
                                 title="{{ $branch['name'] }}"
-                                src="https://maps.google.com/maps?q={{ urlencode($branch['latitude'] . ',' . $branch['longitude'] . ' ' . $branch['query']) }}&z=15&output=embed"
+                                src="https://maps.google.com/maps?q={{ urlencode($branch['latitude'] . ',' . $branch['longitude']) }}&z=16&output=embed"
                                 class="w-full h-full border-0"
                                 allowfullscreen
-                                loading="lazy">
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade">
                             </iframe>
                         </div>
                     </div>

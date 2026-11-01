@@ -27,7 +27,7 @@
             </div>
             <h2 class="text-2xl font-bold text-slate-900">Silahkan berbelanja untuk menambahkan produk anda</h2>
             <p class="mt-2 max-w-md text-slate-500">Keranjang Anda masih kosong. Temukan frame atau lensa yang paling sesuai untuk kebutuhan Anda.</p>
-            <a href="{{ url('/produk/frame') }}" class="mt-7 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-800">
+            <a href="{{ route('products.index') }}" class="mt-7 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-800">
                 Lanjutkan Belanja <i class="bi bi-arrow-right"></i>
             </a>
         </div>
@@ -37,25 +37,43 @@
                 @foreach($cart as $key => $item)
                     <div class="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-4">
-                            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#dff4ef] text-2xl text-teal-700">
-                                <i class="bi {{ $item['product_type'] === 'lens' ? 'bi-circle' : ($item['product_type'] === 'frame' ? 'bi-eyeglasses' : 'bi-box-seam') }}"></i>
+                            <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#dff4ef] text-2xl text-teal-700">
+                                @if (!empty($item['image']))
+                                    <img
+                                        src="{{ asset($item['image']) }}"
+                                        alt="{{ $item['name'] }}"
+                                        class="h-full w-full object-contain p-2"
+                                        loading="lazy"
+                                        decoding="async"
+                                    >
+                                @else
+                                    <i class="bi {{ $item['product_type'] === 'lens' ? 'bi-circle' : ($item['product_type'] === 'frame' ? 'bi-eyeglasses' : 'bi-box-seam') }}" aria-hidden="true"></i>
+                                @endif
                             </div>
                             <div>
                                 <span class="text-xs font-bold uppercase tracking-wider text-teal-700">{{ $item['category'] ?: ucfirst($item['product_type']) }}</span>
                                 <h2 class="mt-1 font-bold text-slate-900">{{ $item['name'] }}</h2>
                                 <p class="mt-1 text-sm font-semibold text-slate-600">Rp {{ number_format($item['price'], 0, ',', '.') }}</p>
-                                <a href="{{ config('products.inventory_spreadsheet_url') }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900">
-                                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Lihat detail stok
-                                </a>
+                                @if (auth()->check() && in_array(auth()->user()->role, ['ADMIN', 'KARYAWAN'], true))
+                                    <a href="{{ config('products.inventory_spreadsheet_url') }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900">
+                                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Lihat detail stok
+                                    </a>
+                                @endif
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-5 sm:justify-end">
-                            <form action="{{ route('cart.update', $key) }}" method="POST" class="flex items-center gap-2">
+                            <form action="{{ route('cart.update', $key) }}" method="POST" class="flex items-center gap-1.5" id="cart-form-{{ $key }}">
                                 @csrf
                                 @method('PATCH')
-                                <label for="quantity-{{ $key }}" class="sr-only">Jumlah</label>
-                                <input id="quantity-{{ $key }}" type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="99" class="w-20 rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-semibold focus:border-teal-500 focus:outline-none">
-                                <button type="submit" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 hover:border-teal-600 hover:text-teal-700" aria-label="Perbarui jumlah"><i class="bi bi-arrow-repeat"></i></button>
+                                <div class="flex items-center rounded-xl border border-slate-300 bg-slate-50 p-1 shadow-inner">
+                                    <button type="button" onclick="decrementQty('{{ $key }}')" class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-700 shadow-sm transition hover:bg-teal-50 hover:text-teal-700 active:scale-95" aria-label="Kurangi jumlah">
+                                        <i class="bi bi-dash font-bold text-base"></i>
+                                    </button>
+                                    <input id="quantity-{{ $key }}" type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="99" class="w-12 bg-transparent text-center text-sm font-bold text-slate-900 focus:outline-none" readonly>
+                                    <button type="button" onclick="incrementQty('{{ $key }}')" class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-700 shadow-sm transition hover:bg-teal-50 hover:text-teal-700 active:scale-95" aria-label="Tambah jumlah">
+                                        <i class="bi bi-plus font-bold text-base"></i>
+                                    </button>
+                                </div>
                             </form>
                             <div class="text-right">
                                 <p class="font-bold text-slate-900">Rp {{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }}</p>
@@ -76,7 +94,7 @@
                     <span class="text-slate-300">Total</span>
                     <span class="text-2xl font-bold">Rp {{ number_format($total, 0, ',', '.') }}</span>
                 </div>
-                <a href="{{ url('/produk/frame') }}" class="mt-6 flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#17324d] hover:bg-teal-50">
+                <a href="{{ route('products.index') }}" class="mt-6 flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#17324d] hover:bg-teal-50">
                     Lanjutkan Belanja <i class="bi bi-arrow-right"></i>
                 </a>
                 @guest
@@ -89,4 +107,24 @@
         </div>
     @endif
 </div>
+
+<script>
+    function decrementQty(key) {
+        const input = document.getElementById('quantity-' + key);
+        let val = parseInt(input.value) || 1;
+        if (val > 1) {
+            input.value = val - 1;
+            document.getElementById('cart-form-' + key).submit();
+        }
+    }
+
+    function incrementQty(key) {
+        const input = document.getElementById('quantity-' + key);
+        let val = parseInt(input.value) || 1;
+        if (val < 99) {
+            input.value = val + 1;
+            document.getElementById('cart-form-' + key).submit();
+        }
+    }
+</script>
 @endsection

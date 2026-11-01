@@ -6,7 +6,9 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\FrameController;
 use App\Http\Controllers\LensController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileSettingsController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\RoleMiddleware;
 use App\Models\Frame;
@@ -27,6 +29,7 @@ Route::get('/info-lensa', function () {
 Route::get('/cabang', function () {
     return view('cabang');
 });
+Route::get('/produk', [ProductCatalogController::class, 'index'])->name('products.index');
 Route::get('/produk/frame', function () {
     $frames = Frame::latest()->get();
 
@@ -70,6 +73,10 @@ Route::middleware('auth')->group(function () {
         $totalAccessories = Accessory::count();
         $totalProducts = $totalLenses + $totalFrames + $totalAccessories;
 
+        $totalRevenue = \App\Models\Order::where('status', 'selesai')->sum('total_price');
+        $allOrdersCount = \App\Models\Order::count();
+        $branches = \App\Models\Branch::withCount(['orders'])->get();
+
         $role = $user?->role ?? 'PELANGGAN';
 
         $customerOrders = $user && $user->role === 'PELANGGAN'
@@ -95,7 +102,10 @@ Route::middleware('auth')->group(function () {
             'pendingOrders',
             'completedOrders',
             'canceledOrders',
-            'branchOrder'
+            'branchOrder',
+            'totalRevenue',
+            'allOrdersCount',
+            'branches'
         ));
     });
 
@@ -109,6 +119,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('lenses', LensController::class);
         Route::resource('frames', FrameController::class);
         Route::resource('accessories', AccessoryController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
+        Route::post('/stocks', [StockController::class, 'update'])->name('stocks.update');
+        Route::get('/stocks/export', [StockController::class, 'export'])->name('stocks.export');
     });
 
     Route::middleware(RoleMiddleware::class . ':PELANGGAN,KARYAWAN,ADMIN')->group(function () {
@@ -117,6 +130,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout.index');
         Route::post('/checkout', [OrderController::class, 'confirmCheckout'])->name('checkout.confirm');
+        Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
         Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
         Route::middleware(RoleMiddleware::class . ':KARYAWAN,ADMIN')->patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
     });

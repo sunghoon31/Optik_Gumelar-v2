@@ -17,9 +17,9 @@
     <!-- Sejarah & Tentang Kami -->
     <section class="py-24 container mx-auto px-6">
         <div class="flex flex-col md:flex-row items-center gap-16">
-            <div class="md:w-1/2">
+            <div class="md:w-1/3">
                 <img
-                    src="{{ asset('images/profile.png') }}"
+                    src="{{ asset('/logo.png') }}"
                     alt="Optik Gumelar Store"
                     class="rounded-3xl shadow-2xl w-full object-cover"
                 />
