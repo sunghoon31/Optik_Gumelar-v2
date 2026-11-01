@@ -37,6 +37,47 @@
                         </div>
                     @endif
 
+                    <!-- Filter & Pencarian Pesanan -->
+                    <form method="GET" action="{{ route('orders.index') }}" class="row g-2 mb-4 p-3 bg-light rounded-3 border">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" name="q" value="{{ request('q') }}" class="form-control border-start-0" placeholder="Cari Kode TRX / Pelanggan / Produk...">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select name="status" class="form-select">
+                                <option value="">-- Semua Status --</option>
+                                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>PENDING (Menunggu)</option>
+                                <option value="selesai" {{ request('status') === 'selesai' ? 'selected' : '' }}>SELESAI (Selesai/Lunas)</option>
+                                <option value="batal" {{ request('status') === 'batal' ? 'selected' : '' }}>BATAL (Dibatalkan)</option>
+                            </select>
+                        </div>
+
+                        @if(Auth::user()->role === 'ADMIN' && isset($branches))
+                            <div class="col-md-3">
+                                <select name="branch" class="form-select">
+                                    <option value="">-- Semua Cabang --</option>
+                                    @foreach($branches as $b)
+                                        <option value="{{ $b->code }}" {{ request('branch') == $b->code ? 'selected' : '' }}>{{ $b->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill fw-semibold">
+                                <i class="bi bi-funnel me-1"></i>Filter
+                            </button>
+                            @if(request()->hasAny(['q', 'status', 'branch']))
+                                <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary" title="Reset Filter">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </a>
+                            @endif
+                        </div>
+                    </form>
+
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">

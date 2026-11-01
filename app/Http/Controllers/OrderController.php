@@ -19,30 +19,43 @@ use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
+        $query = Order::with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])->latest();
 
         if ($user->role === 'PELANGGAN') {
-            $orders = Order::where('user_id', $user->id)
-                ->with(['lens', 'frame', 'accessory', 'branchRecord'])
-                ->latest()
-                ->get();
+            $query->where('user_id', $user->id);
         } elseif ($user->role === 'KARYAWAN' && $user->branch_id) {
             // Karyawan hanya mengelola pesanan cabangnya sendiri
             $branchCode = $user->branch?->code;
-            $orders = Order::where('branch_id', $branchCode)
-                ->with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])
-                ->latest()
-                ->get();
-        } else {
-            // Admin mengelola seluruh pesanan
-            $orders = Order::with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])
-                ->latest()
-                ->get();
+            $query->where(function ($q) use ($branchCode, $user) {
+                $q->where('branch_id', $branchCode)->orWhere('branch_id', (string) $user->branch_id);
+            });
+        } elseif ($request->filled('branch')) {
+            $branchVal = $request->query('branch');
+            $query->where('branch_id', $branchVal);
         }
 
-        return view('orders.index', compact('orders'));
+        if ($request->filled('status')) {
+            $query->where('status', $request->query('status'));
+        }
+
+        if ($request->filled('q')) {
+            $search = '%' . $request->query('q') . '%';
+            $query->where(function ($q) use ($search) {
+                $q->where('transaction_code', 'like', $search)
+                    ->orWhere('product_name', 'like', $search)
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', $search)->orWhere('phone', 'like', $search);
+                    });
+            });
+        }
+
+        $orders = $query->get();
+        $branches = Branch::all();
+
+        return view('orders.index', compact('orders', 'branches'));
     }
 
     public function invoice(Order $order)
