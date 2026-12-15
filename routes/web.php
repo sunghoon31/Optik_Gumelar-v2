@@ -204,10 +204,10 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware(RoleMiddleware::class . ':PELANGGAN')->group(function () {
-        Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-        Route::post('/cart', [CartController::class, 'add'])->name('cart.add');
-        Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
-        Route::delete('/cart/{key}', [CartController::class, 'remove'])->name('cart.remove');
+        Route::get('/cart', [CartController::class, 'index'])->name('customer.cart.index');
+        Route::post('/cart', [CartController::class, 'add'])->name('customer.cart.add');
+        Route::patch('/cart/{key}', [CartController::class, 'update'])->name('customer.cart.update');
+        Route::delete('/cart/{key}', [CartController::class, 'remove'])->name('customer.cart.remove');
         Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
     });
 });
