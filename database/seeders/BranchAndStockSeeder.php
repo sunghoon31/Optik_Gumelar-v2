@@ -9,6 +9,7 @@ use App\Models\Frame;
 use App\Models\Lens;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class BranchAndStockSeeder extends Seeder
 {
@@ -63,6 +64,44 @@ class BranchAndStockSeeder extends Seeder
             User::where('email', 'karyawan@gmail.com')->update([
                 'branch_id' => $cinunukBranch->id,
             ]);
+        }
+
+        // Akun staf khusus untuk masing-masing cabang
+        $branchAccounts = [
+            'ciburaleng' => [
+                'name' => 'Karyawan Ciburaleng',
+                'email' => 'ciburaleng@gmail.com',
+                'password' => 'ciburaleng123',
+            ],
+            'cinunuk' => [
+                'name' => 'Karyawan Cinunuk',
+                'email' => 'cinunuk@gmail.com',
+                'password' => 'cinunuk123',
+            ],
+            'cibiru' => [
+                'name' => 'Karyawan Cibiru',
+                'email' => 'cibiru@gmail.com',
+                'password' => 'cibiru123',
+            ],
+            'cipacing' => [
+                'name' => 'Karyawan Cipacing',
+                'email' => 'cipacing@gmail.com',
+                'password' => 'cipacing123',
+            ],
+        ];
+
+        foreach ($branchAccounts as $code => $acc) {
+            if (isset($branches[$code])) {
+                User::updateOrCreate(
+                    ['email' => $acc['email']],
+                    [
+                        'name' => $acc['name'],
+                        'password' => Hash::make($acc['password']),
+                        'role' => 'KARYAWAN',
+                        'branch_id' => $branches[$code]->id,
+                    ]
+                );
+            }
         }
 
         // Inisialisasi BranchStock untuk setiap produk

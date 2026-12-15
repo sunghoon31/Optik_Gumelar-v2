@@ -47,7 +47,7 @@
                                     href="https://wa.me/{{ preg_replace('/\D+/', '', $branch['phone']) }}?text={{ urlencode('Halo, saya ingin bertanya tentang cabang ' . $branch['name'] . '.') }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2 font-bold text-white transition hover:bg-teal-800 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 no-underline"
                                 >
                                     <i class="bi bi-whatsapp" aria-hidden="true"></i>
                                     <span>Chat WhatsApp</span>
@@ -69,8 +69,9 @@
                                     href="https://www.google.com/maps/search/?api=1&query={{ urlencode($branch['latitude'] . ',' . $branch['longitude']) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-600 px-4 py-2 font-semibold text-sky-700 transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-teal-700 px-4 py-2 font-bold text-teal-700 transition hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 no-underline"
                                 >
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
                                     <span>Buka di Google Maps</span>
                                 </a>
                             </div>

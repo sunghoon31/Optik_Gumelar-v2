@@ -14,12 +14,12 @@
         </div>
 
         <!-- Tombol Export Excel -->
-        <div class="d-flex gap-2">
-            <a href="{{ route('stocks.export', ['branch_id' => $activeBranch->id, 'mode' => 'stocks']) }}" class="btn btn-outline-success btn-sm fw-bold shadow-sm">
-                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Stok (Excel)
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('stocks.export', ['branch_id' => $activeBranch->id, 'mode' => 'stocks', 'type' => $selectedType, 'q' => $search]) }}" class="btn btn-outline-success btn-sm fw-bold shadow-sm" title="Unduh data stok dalam format Microsoft Excel (.xlsx) rapi">
+                <i class="bi bi-file-earmark-excel me-1 text-success"></i> Export Stok (.xlsx)
             </a>
-            <a href="{{ route('stocks.export', ['branch_id' => $activeBranch->id, 'mode' => 'mutations']) }}" class="btn btn-outline-primary btn-sm fw-bold shadow-sm">
-                <i class="bi bi-clock-history me-1"></i> Export Mutasi (Excel)
+            <a href="{{ route('stocks.export', ['branch_id' => $activeBranch->id, 'mode' => 'mutations', 'type' => $selectedType, 'q' => $search]) }}" class="btn btn-outline-primary btn-sm fw-bold shadow-sm" title="Unduh riwayat mutasi masuk/keluar dalam format Microsoft Excel (.xlsx) rapi">
+                <i class="bi bi-clock-history me-1 text-primary"></i> Export Mutasi (.xlsx)
             </a>
         </div>
     </div>

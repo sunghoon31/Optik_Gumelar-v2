@@ -3,7 +3,7 @@
 @section('title', 'Data Pesanan & Transaksi')
 
 @section('content')
-<div class="container-fluid px-2 px-md-4">
+<div class="container-fluid px-2 px-md-4 safe-floating-cart-padding">
     <div class="row justify-content-center">
         <div class="col-lg-12">
             <div class="card shadow-sm border-0 mb-4 rounded-3">
@@ -16,11 +16,18 @@
                             </small>
                         @endif
                     </div>
-                    @if(Auth::user()->role === 'PELANGGAN')
-                        <a href="{{ route('products.index') }}" class="btn btn-light btn-sm text-primary fw-bold px-3 shadow-sm rounded-pill">
-                            <i class="bi bi-bag-plus me-1"></i> Belanja Produk
-                        </a>
-                    @endif
+                    <div class="d-flex gap-2">
+                        @if(in_array(Auth::user()->role, ['ADMIN', 'KARYAWAN']))
+                            <a href="{{ route('cashier.index') }}" class="btn btn-warning text-dark btn-sm fw-bold px-3 shadow-sm rounded-pill">
+                                <i class="bi bi-shop-window me-1"></i> Layani Pembelian (Kasir Offline)
+                            </a>
+                        @endif
+                        @if(Auth::user()->role === 'PELANGGAN')
+                            <a href="{{ route('products.index') }}" class="btn btn-light btn-sm text-teal-700 fw-bold px-3 shadow-sm rounded-pill">
+                                <i class="bi bi-bag-plus me-1"></i> Belanja Produk
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="card-body">
@@ -100,6 +107,11 @@
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>
+                                            @if($order->order_source === 'offline_pos')
+                                                <span class="badge bg-warning-subtle text-dark border border-warning text-[10px] d-inline-block mb-1"><i class="bi bi-shop me-1"></i>Kasir Toko (Offline)</span>
+                                            @else
+                                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle text-[10px] d-inline-block mb-1"><i class="bi bi-globe me-1"></i>Online Web</span>
+                                            @endif
                                             <span class="font-monospace small fw-bold text-dark d-block">{{ $order->transaction_code ?? 'Manual #' . $order->id }}</span>
                                             <span class="text-muted small">{{ $order->created_at->format('d/m/Y H:i') }}</span>
                                             <div class="mt-2">
@@ -111,8 +123,11 @@
 
                                         @if(Auth::user()->role !== 'PELANGGAN')
                                             <td>
-                                                <span class="fw-semibold text-dark d-block">{{ $order->user->name ?? 'Unknown' }}</span>
+                                                <span class="fw-semibold text-dark d-block">{{ $order->customer_name ?: ($order->user->name ?? 'Pelanggan Langsung') }}</span>
                                                 <small class="text-muted d-block"><i class="bi bi-telephone me-1"></i>{{ $order->customer_phone ?? ($order->user?->phone ?? '-') }}</small>
+                                                @if($order->cashier)
+                                                    <small class="text-muted d-block" style="font-size: 11px;"><i class="bi bi-person-badge me-1"></i>Kasir: {{ $order->cashier->name }}</small>
+                                                @endif
                                             </td>
                                         @endif
 
@@ -187,7 +202,7 @@
                                                 <!-- Aksi untuk Pelanggan -->
                                                 @if($order->status === 'pending')
                                                     <!-- Tombol Bayar / Ubah Pembayaran -->
-                                                    <button type="button" class="btn btn-sm btn-outline-success me-1 mb-1" 
+                                                    <button type="button" class="btn btn-sm btn-teal text-white fw-bold px-3 me-1 mb-1 shadow-sm" 
                                                         data-bs-toggle="modal" 
                                                         data-bs-target="#payOrderModal"
                                                         data-order-id="{{ $order->id }}"
@@ -201,7 +216,7 @@
                                                     <form action="{{ route('orders.cancel', $order) }}" method="POST" class="d-inline-block" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
                                                         @csrf
                                                         @method('PATCH')
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger mb-1">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-3 mb-1">
                                                             <i class="bi bi-x-circle me-1"></i>Batal
                                                         </button>
                                                     </form>
@@ -326,9 +341,11 @@
                     <i class="bi bi-info-circle me-1"></i> Pesanan tetap berstatus pending sampai dikonfirmasi oleh petugas cabang.
                 </div>
             </div>
-            <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button type="submit" class="btn btn-success fw-bold px-4">Simpan & Konfirmasi</button>
+            <div class="modal-footer bg-light gap-2">
+                <button type="button" class="btn btn-secondary fw-semibold px-3" data-bs-dismiss="modal">Tutup</button>
+                <button type="submit" class="btn btn-teal text-white fw-bold px-4 shadow-sm">
+                    <i class="bi bi-check2-circle me-1"></i>Simpan &amp; Konfirmasi
+                </button>
             </div>
         </form>
     </div>

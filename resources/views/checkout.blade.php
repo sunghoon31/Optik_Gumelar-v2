@@ -1,11 +1,11 @@
 @extends('layouts.landlayout')
 
 @section('content')
-<div class="mx-auto max-w-4xl px-6 py-12 lg:px-8">
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10 lg:px-8 safe-floating-cart-padding">
     <div class="mb-8">
-        <p class="mb-2 text-sm font-bold uppercase tracking-[.18em] text-teal-700">Checkout Pesanan</p>
-        <h1 class="text-3xl font-bold text-slate-900">Konfirmasi & Pembayaran</h1>
-        <p class="mt-2 text-slate-500">Pilih cabang, atur jadwal kunjungan, dan tentukan metode pembayaran yang Anda inginkan.</p>
+        <p class="mb-2 text-xs sm:text-sm font-bold uppercase tracking-[.18em] text-teal-700">Checkout Pesanan</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Konfirmasi & Pembayaran</h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-600">Pilih cabang terdekat, atur jadwal kunjungan, dan tentukan metode pembayaran yang Anda inginkan.</p>
     </div>
 
     @if($errors->any())
@@ -50,26 +50,42 @@
                 <h2 id="branch-selection-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
                     <i class="bi bi-geo-alt text-teal-700"></i> 1. Pilih Cabang Pengambilan / Kunjungan
                 </h2>
-                <p class="mt-1 text-sm text-slate-500">Pilih cabang Optik Gumelar yang ingin Anda tuju. Anda juga dapat menggunakan lokasi otomatis untuk melihat cabang terdekat.</p>
+                <p class="mt-1 text-sm text-slate-600">Pilih cabang Optik Gumelar yang ingin Anda tuju. Gunakan deteksi lokasi untuk mengurutkan cabang dari yang terdekat dengan posisi Anda.</p>
                 <input type="hidden" name="buyer_latitude" id="buyer-latitude" value="{{ old('buyer_latitude', '-6.934') }}">
                 <input type="hidden" name="buyer_longitude" id="buyer-longitude" value="{{ old('buyer_longitude', '107.72') }}">
 
-                <div class="mt-4 flex items-center gap-3">
-                    <button type="button" id="locate-button" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-600 transition">
+                <div class="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <button type="button" id="locate-button" class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-[#f0f8f5] px-4 py-2.5 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-700 hover:text-white transition shadow-sm">
                         <i class="bi bi-crosshair"></i>
-                        <span>Deteksi Jarak Otomatis (GPS)</span>
+                        <span>Deteksi Lokasi &amp; Cabang Terdekat (GPS)</span>
                     </button>
-                    <span id="location-status" class="text-xs text-slate-500">Atau langsung klik salah satu cabang di bawah.</span>
+                    <p id="location-status" class="text-xs sm:text-sm text-slate-600 mb-0" role="status" aria-live="polite">
+                        Klik tombol di samping untuk menampilkan jarak ke setiap cabang, atau pilih manual di bawah.
+                    </p>
                 </div>
 
-                <div id="branch-options" class="mt-4 grid gap-3 sm:grid-cols-2">
+                <div id="branch-options" class="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="branch-selection-title">
                     @foreach($branches as $id => $branch)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-teal-600 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50/50">
-                            <input type="radio" name="branch_id" value="{{ $id }}" class="mt-1 h-4 w-4 accent-teal-700" {{ old('branch_id') == $id ? 'checked' : '' }} required>
-                            <div>
-                                <span class="block font-bold text-slate-900">{{ $branch['name'] }}</span>
-                                <span class="mt-1 block text-xs text-slate-500">{{ $branch['address'] }}</span>
+                        <label
+                            class="branch-card relative flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-600 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50/50"
+                            data-branch-code="{{ $id }}"
+                            data-branch-name="{{ $branch['name'] }}"
+                            data-latitude="{{ $branch['latitude'] ?? '' }}"
+                            data-longitude="{{ $branch['longitude'] ?? '' }}"
+                        >
+                            <input type="radio" name="branch_id" value="{{ $id }}" class="mt-1 h-4 w-4 shrink-0 accent-teal-700" {{ old('branch_id') == $id ? 'checked' : '' }} required>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-bold text-slate-900">{{ $branch['name'] }}</span>
+                                    <span class="nearest-branch-badge hidden items-center gap-1 rounded-full bg-teal-700 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs" hidden>
+                                        <i class="bi bi-stars"></i> <span class="nearest-branch-text">Terdekat</span>
+                                    </span>
+                                </div>
+                                <span class="mt-1 block text-xs text-slate-600">{{ $branch['address'] }}</span>
                                 <span class="mt-1 block text-xs font-semibold text-teal-700"><i class="bi bi-telephone me-1"></i>{{ $branch['phone'] }}</span>
+                                <span class="branch-distance-badge hidden mt-2 items-center gap-1 rounded-lg bg-[#e4f2ed] px-2.5 py-1 text-xs font-bold text-teal-800" hidden>
+                                    <i class="bi bi-signpost-2"></i> <span class="branch-distance-text"></span>
+                                </span>
                             </div>
                         </label>
                     @endforeach
@@ -176,9 +192,14 @@
                 <span>Saya memastikan data pesanan dan jadwal kunjungan sudah benar serta siap datang ke toko untuk fitting atau konfirmasi lebih lanjut.</span>
             </label>
 
-            <button type="submit" id="confirm-order" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 text-base font-bold text-white hover:bg-teal-800 transition shadow-md">
-                <i class="bi bi-check2-circle text-lg"></i> Konfirmasi dan Buat Pesanan
-            </button>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                <a href="{{ route('cart.index') }}" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-teal-700 bg-white px-5 py-3 text-sm font-bold text-teal-700 hover:bg-teal-50 transition no-underline sm:w-auto">
+                    <i class="bi bi-arrow-left"></i> <span>Kembali ke Keranjang</span>
+                </a>
+                <button type="submit" id="confirm-order" class="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 text-base font-bold text-white hover:bg-teal-800 transition shadow-md">
+                    <i class="bi bi-check2-circle text-lg"></i> <span>Konfirmasi dan Buat Pesanan</span>
+                </button>
+            </div>
         </form>
     </div>
 </div>
@@ -214,5 +235,155 @@
         const dayName = indonesianDays[initialDate.getDay()];
         if (dayName) daySelect.value = dayName;
     }
+
+    // Deteksi Lokasi & Cabang Terdekat (Haversine)
+    (function () {
+        const locateButton = document.getElementById('locate-button');
+        const locationStatus = document.getElementById('location-status');
+        const branchOptions = document.getElementById('branch-options');
+        const latitudeInput = document.getElementById('buyer-latitude');
+        const longitudeInput = document.getElementById('buyer-longitude');
+
+        if (!locateButton || !branchOptions) return;
+
+        function calculateDistanceKm(userLat, userLng, branchLat, branchLng) {
+            const toRad = (deg) => (deg * Math.PI) / 180;
+            const dLat = toRad(branchLat - userLat);
+            const dLng = toRad(branchLng - userLng);
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(userLat)) * Math.cos(toRad(branchLat)) * Math.sin(dLng / 2) ** 2;
+            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function formatDistanceShort(distanceKm) {
+            if (!Number.isFinite(distanceKm)) return '';
+            if (distanceKm < 1) {
+                const meters = Math.round(distanceKm * 1000);
+                return `${meters.toLocaleString('id-ID')} m`;
+            }
+            return `${distanceKm.toFixed(2).replace('.', ',')} km`;
+        }
+
+        function formatDistanceLabel(distanceKm) {
+            if (!Number.isFinite(distanceKm)) return '';
+            if (distanceKm < 1) {
+                const meters = Math.round(distanceKm * 1000);
+                return `${meters.toLocaleString('id-ID')} m (${distanceKm.toFixed(2).replace('.', ',')} km)`;
+            }
+            return `${distanceKm.toFixed(2).replace('.', ',')} km`;
+        }
+
+        function showBadge(el) {
+            if (!el) return;
+            el.hidden = false;
+            el.classList.remove('hidden');
+            el.classList.add('inline-flex');
+        }
+
+        function hideBadge(el) {
+            if (!el) return;
+            el.hidden = true;
+            el.classList.add('hidden');
+            el.classList.remove('inline-flex');
+        }
+
+        function updateBranchDistances(userLat, userLng) {
+            const cards = Array.from(branchOptions.querySelectorAll('.branch-card'));
+            const scored = cards.map((card) => {
+                const bLat = parseFloat(card.dataset.latitude);
+                const bLng = parseFloat(card.dataset.longitude);
+                const distance = Number.isFinite(bLat) && Number.isFinite(bLng)
+                    ? calculateDistanceKm(userLat, userLng, bLat, bLng)
+                    : Number.POSITIVE_INFINITY;
+                return { card, distance };
+            });
+
+            scored.sort((a, b) => a.distance - b.distance);
+
+            const hasUserSelection = Boolean(branchOptions.querySelector('input[name="branch_id"]:checked'));
+
+            scored.forEach(({ card, distance }, index) => {
+                const nearestBadge = card.querySelector('.nearest-branch-badge');
+                const nearestText = card.querySelector('.nearest-branch-text');
+                const distanceBadge = card.querySelector('.branch-distance-badge');
+                const distanceText = card.querySelector('.branch-distance-text');
+                const radio = card.querySelector('input[name="branch_id"]');
+
+                if (Number.isFinite(distance) && distanceBadge && distanceText) {
+                    distanceText.textContent = `${formatDistanceLabel(distance)} dari lokasi Anda`;
+                    showBadge(distanceBadge);
+                } else {
+                    hideBadge(distanceBadge);
+                }
+
+                if (index === 0 && Number.isFinite(distance)) {
+                    if (nearestText) {
+                        nearestText.textContent = `Terdekat · ${formatDistanceShort(distance)}`;
+                    }
+                    showBadge(nearestBadge);
+                    card.classList.add('ring-2', 'ring-teal-600/30', 'border-teal-600');
+                    if (!hasUserSelection && radio) {
+                        radio.checked = true;
+                    }
+                } else {
+                    hideBadge(nearestBadge);
+                    card.classList.remove('ring-2', 'ring-teal-600/30');
+                }
+
+                branchOptions.appendChild(card);
+            });
+
+            const closest = scored[0];
+            if (closest && Number.isFinite(closest.distance)) {
+                const closestName = closest.card.dataset.branchName || 'Cabang terdekat';
+                locationStatus.innerHTML = `<span class="font-semibold text-teal-800"><i class="bi bi-check-circle-fill me-1"></i>Lokasi ditemukan! Cabang terdekat: <strong>${closestName}</strong> (${formatDistanceLabel(closest.distance)}).</span>`;
+            }
+        }
+
+        function requestGeolocation(isSilent) {
+            if (!navigator.geolocation) {
+                locationStatus.innerHTML = '<span class="text-rose-700 font-semibold"><i class="bi bi-exclamation-circle me-1"></i>Browser Anda tidak mendukung deteksi lokasi otomatis. Silakan pilih cabang secara manual.</span>';
+                return;
+            }
+
+            if (!isSilent) {
+                locateButton.disabled = true;
+                locateButton.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i><span>Mendeteksi lokasi...</span>';
+                locationStatus.innerHTML = '<span class="text-slate-600">Meminta izin lokasi perangkat Anda...</span>';
+            } else {
+                locationStatus.innerHTML = '<span class="text-slate-600"><i class="bi bi-geo-alt me-1"></i>Mendeteksi lokasi terdekat dari posisi Anda...</span>';
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    latitudeInput.value = latitude;
+                    longitudeInput.value = longitude;
+                    updateBranchDistances(latitude, longitude);
+                    locateButton.disabled = false;
+                    locateButton.innerHTML = '<i class="bi bi-crosshair"></i><span>Perbarui Lokasi Terdekat</span>';
+                },
+                (error) => {
+                    if (isSilent) {
+                        locationStatus.innerHTML = '<span class="text-slate-600"><i class="bi bi-info-circle me-1"></i>Klik <strong>Deteksi Lokasi &amp; Cabang Terdekat (GPS)</strong> untuk melihat jarak dalam km/m, atau pilih cabang secara manual.</span>';
+                    } else {
+                        const message = error.code === error.PERMISSION_DENIED
+                            ? 'Akses lokasi ditolak. Izinkan lokasi di browser jika ingin menghitung jarak, atau pilih cabang secara manual.'
+                            : 'Lokasi tidak dapat ditemukan. Periksa GPS atau koneksi, lalu coba lagi atau pilih cabang manual.';
+                        locationStatus.innerHTML = `<span class="text-rose-700 font-semibold"><i class="bi bi-exclamation-triangle me-1"></i>${message}</span>`;
+                    }
+                    locateButton.disabled = false;
+                    locateButton.innerHTML = '<i class="bi bi-crosshair"></i><span>Deteksi Lokasi &amp; Cabang Terdekat (GPS)</span>';
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+            );
+        }
+
+        locateButton.addEventListener('click', () => requestGeolocation(false));
+
+        // Langsung deteksi lokasi saat halaman Checkout dibuka
+        requestGeolocation(true);
+    })();
 </script>
 @endsection

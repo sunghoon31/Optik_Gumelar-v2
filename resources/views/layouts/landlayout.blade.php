@@ -15,55 +15,85 @@
 
     <!-- NAVBAR -->
     <nav class="store-nav fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div class="store-nav-inner flex justify-between items-center px-6 lg:px-10 py-4">
-        <div>
-            <a href="/" class="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-                <img src="{{ asset('logo.png') }}" alt="Logo Optik Gumelar" class="h-10 w-10 object-contain">
-                <span>Optik <span class="text-teal-700">Gumelar</span></span>
-            </a>
-        </div>
+        <div class="store-nav-inner flex justify-between items-center px-4 sm:px-6 lg:px-10">
+            <div>
+                <a href="/" class="flex items-center gap-3 no-underline group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg py-1" aria-label="Halaman Utama Optik Gumelar">
+                    <img src="{{ asset('logo.png') }}" alt="Logo Optik Gumelar" class="h-11 w-11 object-contain transition group-hover:scale-105">
+                    <span class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Optik <span class="text-teal-700">Gumelar</span></span>
+                </a>
+            </div>
 
-        <!-- Desktop Menu -->
-        <div class="store-nav-links hidden md:flex space-x-7 items-center">
-            <a href="/" class="text-slate-600 hover:text-teal-700 font-medium transition">Beranda</a>
+            <!-- Desktop Menu -->
+            <div class="store-nav-links hidden md:flex items-center">
+                <a href="/" class="{{ request()->is('/') ? 'is-active' : '' }}">Beranda</a>
+                <a href="{{ route('products.index') }}" class="{{ (request()->is('produk*') || request()->routeIs('products.*')) ? 'is-active' : '' }}">Produk</a>
+                <a href="/tentang-kami" class="{{ request()->is('tentang-kami*') ? 'is-active' : '' }}">Tentang Kami</a>
+                <a href="{{ route('info-lensa') }}" class="{{ (request()->is('info-lensa*') || request()->routeIs('info-lensa')) ? 'is-active' : '' }}">Info Lensa</a>
+                <a href="/cabang" class="{{ request()->is('cabang*') ? 'is-active' : '' }}">Cabang</a>
 
-            <!-- Menu Produk Terpadu -->
-            <a href="{{ route('products.index') }}" class="text-slate-600 hover:text-teal-700 font-medium transition flex items-center gap-1.5">
-                <i class="bi bi-grid text-sm"></i> Produk
-            </a>
-
-            <a href="/tentang-kami" class="text-slate-600 hover:text-teal-700 font-medium transition">Tentang Kami</a>
-            <a href="{{ route('info-lensa') }}" class="text-slate-600 hover:text-teal-700 font-medium transition">Info Lensa</a>
-            @auth
-            <a href="/orders" class="text-slate-600 hover:text-teal-700 font-medium transition">Pesanan Saya</a>
-            <a href="/dashboard" class="text-slate-600 hover:text-teal-700 font-medium transition">Dashboard</a>
-            <a href="{{ route('settings.profile.edit') }}" class="text-slate-600 hover:text-teal-700 font-medium transition">Pengaturan</a>
-            @else
-            <a href="/login" class="text-slate-600 hover:text-teal-700 font-medium transition">Login</a>
-            @endauth
-            <a href="/cabang" class="text-slate-600 hover:text-teal-700 font-medium transition">Cabang</a>
-            <a href="https://wa.me/6281313293991" target="_blank" rel="noopener noreferrer" class="border border-teal-700 px-4 py-2 rounded-xl hover:bg-teal-800 hover:text-white transition flex gap-2 items-center bg-teal-700 text-white font-medium shadow-sm">
-                <i class="bi bi-whatsapp"></i><span>Whatsapp</span>
-            </a>
-        </div>
-        <button type="button" id="mobile-menu-toggle" class="md:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600" aria-label="Buka menu navigasi" aria-expanded="false">
-            <i class="bi bi-list text-xl"></i>
-        </button>
-        </div>
-
-        <div id="mobile-menu" class="store-mobile-menu hidden border-t border-slate-100 bg-white px-6 pb-5 pt-3 md:hidden">
-            <div class="grid gap-1 text-sm font-semibold">
-                <a href="/" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Beranda</a>
-                <a href="{{ route('products.index') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700 font-semibold"><i class="bi bi-grid me-2"></i>Produk</a>
-                <a href="/tentang-kami" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Tentang Kami</a>
-                <a href="{{ route('info-lensa') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Info Lensa</a>
                 @auth
-                <a href="/orders" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Pesanan Saya</a>
-                <a href="/dashboard" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Dashboard</a>
-                <a href="{{ route('settings.profile.edit') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Pengaturan</a>
+                    <a href="/orders" class="{{ request()->is('orders*') ? 'is-active' : '' }}">Pesanan Saya</a>
+                    <a href="/dashboard" class="{{ request()->is('dashboard*') ? 'is-active' : '' }}">Dashboard</a>
+                    <a href="{{ route('settings.profile.edit') }}" class="{{ request()->is('pengaturan*') ? 'is-active' : '' }}">Pengaturan</a>
                 @else
-                <a href="/login" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-[#e3f3ef] hover:text-teal-700">Login</a>
+                    <a href="/login" class="btn-nav-action btn-nav-secondary">
+                        Masuk
+                    </a>
                 @endauth
+
+                <a href="https://wa.me/6281313293991" target="_blank" rel="noopener noreferrer" class="btn-nav-action btn-nav-whatsapp" aria-label="Konsultasi WhatsApp Optik Gumelar">
+                    <i class="bi bi-whatsapp"></i><span>WhatsApp</span>
+                </a>
+            </div>
+
+            <!-- Hamburger Button for Mobile -->
+            <button type="button" id="mobile-menu-toggle" class="md:hidden flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition active:scale-95 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:outline-none" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
+                <i class="bi bi-list text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Drawer Navigation -->
+        <div id="mobile-menu" class="store-mobile-menu hidden border-t border-slate-100 bg-white px-5 py-4 md:hidden">
+            <div class="grid gap-1 text-sm font-semibold">
+                <a href="/" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ request()->is('/') ? 'is-active' : '' }}">
+                    <i class="bi bi-house-door text-base"></i><span>Beranda</span>
+                </a>
+                <a href="{{ route('products.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ (request()->is('produk*') || request()->routeIs('products.*')) ? 'is-active' : '' }}">
+                    <i class="bi bi-grid text-base"></i><span>Katalog Produk</span>
+                </a>
+                <a href="/tentang-kami" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ request()->is('tentang-kami*') ? 'is-active' : '' }}">
+                    <i class="bi bi-info-circle text-base"></i><span>Tentang Kami</span>
+                </a>
+                <a href="{{ route('info-lensa') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ (request()->is('info-lensa*') || request()->routeIs('info-lensa')) ? 'is-active' : '' }}">
+                    <i class="bi bi-eyeglasses text-base"></i><span>Info Lensa</span>
+                </a>
+                <a href="/cabang" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ request()->is('cabang*') ? 'is-active' : '' }}">
+                    <i class="bi bi-geo-alt text-base"></i><span>Cabang Toko</span>
+                </a>
+
+                @auth
+                    <div class="my-2 border-t border-slate-100"></div>
+                    <a href="/orders" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ request()->is('orders*') ? 'is-active' : '' }}">
+                        <i class="bi bi-receipt text-base"></i><span>Pesanan Saya</span>
+                    </a>
+                    <a href="/dashboard" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ request()->is('dashboard*') ? 'is-active' : '' }}">
+                        <i class="bi bi-speedometer2 text-base"></i><span>Dashboard</span>
+                    </a>
+                    <a href="{{ route('settings.profile.edit') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-700 hover:bg-[#e4f2ed] hover:text-teal-700 transition {{ request()->is('pengaturan*') ? 'is-active' : '' }}">
+                        <i class="bi bi-gear text-base"></i><span>Pengaturan Akun</span>
+                    </a>
+                @endauth
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+                @guest
+                    <a href="/login" class="flex items-center justify-center gap-2 rounded-xl border border-teal-700 px-4 py-2.5 text-sm font-bold text-teal-700 hover:bg-teal-50 transition w-full no-underline">
+                        <i class="bi bi-box-arrow-in-right"></i><span>Masuk ke Akun</span>
+                    </a>
+                @endguest
+                <a href="https://wa.me/6281313293991" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-800 transition w-full no-underline shadow-sm">
+                    <i class="bi bi-whatsapp"></i><span>Chat WhatsApp</span>
+                </a>
             </div>
         </div>
     </nav>
@@ -71,7 +101,7 @@
     @include('components.floating-cart')
 
     <!-- CONTENT SECTION -->
-    <main class="grow pt-20">
+    <main class="grow pt-[72px]">
         @yield('content')
     </main>
 
@@ -162,15 +192,23 @@
         if (!feedback) {
             feedback = document.createElement('div');
             feedback.id = 'cart-feedback';
-            feedback.className = 'fixed right-5 top-24 z-[60] rounded-xl px-4 py-3 text-sm font-semibold shadow-lg';
+            feedback.setAttribute('role', 'status');
+            feedback.setAttribute('aria-live', 'polite');
+            feedback.className = 'fixed right-5 top-20 z-[60] flex items-center gap-3 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-2xl transition-all duration-300 transform translate-y-0';
             document.body.appendChild(feedback);
         }
-        feedback.textContent = message;
-        feedback.classList.toggle('bg-rose-600', isError);
-        feedback.classList.toggle('bg-teal-700', !isError);
-        feedback.classList.add('text-white');
+        const iconHtml = isError 
+            ? '<i class="bi bi-exclamation-triangle-fill text-lg"></i>' 
+            : '<i class="bi bi-check-circle-fill text-lg"></i>';
+        feedback.innerHTML = `${iconHtml}<span>${message}</span>`;
+        feedback.className = `fixed right-5 top-20 z-[60] flex items-center gap-3 rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-2xl transition-all duration-300 transform ${
+            isError ? 'bg-rose-700 text-white' : 'bg-teal-700 text-white'
+        }`;
         clearTimeout(window.cartMessageTimer);
-        window.cartMessageTimer = setTimeout(function () { feedback.remove(); }, 2500);
+        window.cartMessageTimer = setTimeout(function () {
+            feedback.classList.add('opacity-0', 'translate-y-[-10px]');
+            setTimeout(() => feedback.remove(), 300);
+        }, 3000);
     };
 
     function toggleProdukDropdown() {

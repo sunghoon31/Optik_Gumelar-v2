@@ -305,7 +305,7 @@ class OrderController extends Controller
                     };
 
                     if ($productModel) {
-                        $productModel->decrement('stock', $item->quantity);
+                        $productModel->syncTotalStock();
                     }
 
                     // 3. Catat di StockLog

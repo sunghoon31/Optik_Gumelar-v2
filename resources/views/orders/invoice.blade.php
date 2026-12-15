@@ -228,7 +228,7 @@
                 @if(!empty($branch['phone']))<br>HP: {{ $branch['phone'] }}@endif
             </p>
             <div class="customer-details">
-                <span class="label">Nama</span><span>{{ $customer->name ?? 'Pelanggan' }}</span>
+                <span class="label">Nama</span><span>{{ $orders->first()?->customer_name ?: ($customer->name ?? 'Pelanggan Langsung') }}</span>
                 <span class="label">Alamat</span><span>{{ $orders->first()?->customer_address ?: $customer->address ?: '________________________________________' }}</span>
                 <span class="label">HP</span><span>{{ $orders->first()?->customer_phone ?: $customer->phone ?: '________________________________________' }}</span>
                 <span class="label">Rencana</span><span>{{ ($orders->first()?->planned_visit_day ? $orders->first()->planned_visit_day . ', ' : '') . ($orders->first()?->planned_visit_date ? \Illuminate\Support\Carbon::parse($orders->first()->planned_visit_date)->format('d-m-Y') : '________________') . ($orders->first()?->planned_visit_time ? ' (' . substr($orders->first()->planned_visit_time, 0, 5) . ' WIB)' : '') }}</span>
@@ -276,7 +276,7 @@
                 @if(!empty($branch['phone']))<br>HP: {{ $branch['phone'] }}@endif
             </p>
             <div class="customer-details">
-                <span class="label">Nama</span><span>{{ $customer->name ?? 'Pelanggan' }}</span>
+                <span class="label">Nama</span><span>{{ $orders->first()?->customer_name ?: ($customer->name ?? 'Pelanggan Langsung') }}</span>
                 <span class="label">Alamat</span><span>{{ $orders->first()?->customer_address ?: $customer->address ?: '-' }}</span>
                 <span class="label">HP</span><span>{{ $orders->first()?->customer_phone ?: $customer->phone ?: '-' }}</span>
                 <span class="label">Tanggal</span><span>{{ $issuedAt?->format('d-m-Y H:i') ?? now()->format('d-m-Y H:i') }}</span>

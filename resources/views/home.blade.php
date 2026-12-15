@@ -131,7 +131,7 @@
                             ['title' => 'Tim Ahli', 'desc' => 'Dukungan dari profesional berpengalaman di bidangnya.']
                         ] as $item)
                             <div class="flex gap-4">
-                                <div class="shrink-0 w-6 h-6 rounded-full bg-sky-600 flex items-center justify-center text-white text-xs">✓</div>
+                                <div class="shrink-0 w-6 h-6 rounded-full bg-teal-700 flex items-center justify-center text-white text-xs">✓</div>
                                 <div>
                                     <h4 class="font-bold text-slate-800">{{ $item['title'] }}</h4>
                                     <p class="text-sm text-slate-500">{{ $item['desc'] }}</p>
@@ -177,19 +177,19 @@
 
     <!-- 6. Call to Action -->
     <section class="py-12 container mx-auto px-6">
-        <div class="bg-sky-600 rounded-3xl p-12 text-center text-white overflow-hidden relative">
-            <div class="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="bg-gradient-to-r from-teal-800 to-teal-700 rounded-3xl p-8 sm:p-12 text-center text-white overflow-hidden relative shadow-lg">
+            <div class="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
 
-            <h2 class="text-3xl md:text-4xl font-bold mb-6 relative z-10">Siap Merawat Penglihatan Anda?</h2>
-            <p class="text-sky-100 mb-10 max-w-xl mx-auto relative z-10">
-                Konsultasikan kebutuhan mata Anda dan temukan pilihan frame atau lensa yang paling nyaman.
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 relative z-10 text-white">Siap Merawat Penglihatan Anda?</h2>
+            <p class="text-teal-100 mb-8 max-w-xl mx-auto relative z-10 text-sm sm:text-base">
+                Konsultasikan kebutuhan mata Anda dan temukan pilihan frame atau lensa yang paling nyaman dengan optometris kami.
             </p>
             <div class="flex flex-wrap justify-center gap-4 relative z-10">
-                <a class="bg-white text-sky-600 px-8 py-3 rounded-full font-bold hover:bg-slate-100 transition" href="https://wa.me/6281313293991" target="_blank" rel="noopener noreferrer">
-                    Hubungi Kami
+                <a class="bg-white text-teal-800 px-8 py-3 rounded-xl font-bold hover:bg-slate-100 transition shadow-sm no-underline inline-flex items-center gap-2" href="https://wa.me/6281313293991" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-whatsapp"></i> Hubungi WhatsApp
                 </a>
-                <a href="{{ route('products.index') }}" class="bg-transparent border border-white px-8 py-3 rounded-full font-bold hover:bg-white/10 transition">
-                    Lihat Semua Produk
+                <a href="{{ route('products.index') }}" class="bg-transparent border-2 border-white/90 text-white px-8 py-3 rounded-xl font-bold hover:bg-white/10 transition no-underline inline-flex items-center gap-2">
+                    <i class="bi bi-grid"></i> Lihat Semua Produk
                 </a>
             </div>
         </div>

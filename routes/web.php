@@ -105,6 +105,37 @@ Route::middleware('auth')->group(function () {
 
         $role = $user?->role ?? 'PELANGGAN';
 
+        // Karyawan-specific dashboard stats
+        $employeeBranch = null;
+        $employeeBranchStock = 0;
+        $employeeBranchOrdersCount = 0;
+        $employeeBranchPendingOrders = 0;
+        $employeeBranchRevenue = 0;
+        $employeeBranchRecentOrders = collect();
+
+        if ($user && $user->role === 'KARYAWAN') {
+            $employeeBranch = $user->branch ?? \App\Models\Branch::first();
+            if ($employeeBranch) {
+                $employeeBranchStock = (int) \App\Models\BranchStock::where('branch_id', $employeeBranch->id)->sum('stock');
+                $employeeBranchOrdersCount = \App\Models\Order::where(function ($q) use ($employeeBranch) {
+                    $q->where('branch_id', $employeeBranch->code)
+                      ->orWhere('branch_id', (string) $employeeBranch->id);
+                })->count();
+                $employeeBranchPendingOrders = \App\Models\Order::where(function ($q) use ($employeeBranch) {
+                    $q->where('branch_id', $employeeBranch->code)
+                      ->orWhere('branch_id', (string) $employeeBranch->id);
+                })->where('status', 'pending')->count();
+                $employeeBranchRevenue = (float) \App\Models\Order::where(function ($q) use ($employeeBranch) {
+                    $q->where('branch_id', $employeeBranch->code)
+                      ->orWhere('branch_id', (string) $employeeBranch->id);
+                })->where('status', 'selesai')->sum('total_price');
+                $employeeBranchRecentOrders = \App\Models\Order::where(function ($q) use ($employeeBranch) {
+                    $q->where('branch_id', $employeeBranch->code)
+                      ->orWhere('branch_id', (string) $employeeBranch->id);
+                })->with(['user', 'lens', 'frame', 'accessory'])->latest()->take(5)->get();
+            }
+        }
+
         $customerOrders = $user && $user->role === 'PELANGGAN'
             ? \App\Models\Order::where('user_id', $user->id)->with(['lens', 'frame', 'accessory'])->latest()->get()
             : collect();
@@ -133,7 +164,13 @@ Route::middleware('auth')->group(function () {
             'allOrdersCount',
             'branches',
             'branchStats',
-            'orderStatusCounts'
+            'orderStatusCounts',
+            'employeeBranch',
+            'employeeBranchStock',
+            'employeeBranchOrdersCount',
+            'employeeBranchPendingOrders',
+            'employeeBranchRevenue',
+            'employeeBranchRecentOrders'
         ));
     });
 
@@ -144,6 +181,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware(RoleMiddleware::class . ':KARYAWAN,ADMIN')->group(function () {
+        Route::get('/kasir', [\App\Http\Controllers\CashierController::class, 'index'])->name('cashier.index');
+        Route::post('/kasir/checkout', [\App\Http\Controllers\CashierController::class, 'checkout'])->name('cashier.checkout');
         Route::resource('lenses', LensController::class);
         Route::resource('frames', FrameController::class);
         Route::resource('accessories', AccessoryController::class)->only(['index', 'store', 'update', 'destroy']);

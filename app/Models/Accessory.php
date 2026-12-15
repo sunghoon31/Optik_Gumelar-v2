@@ -34,4 +34,15 @@ class Accessory extends Model
     {
         return (int) ($this->branchStocks->firstWhere('branch_id', $branchId)?->stock ?? 0);
     }
+
+    public function syncTotalStock(): int
+    {
+        $total = (int) BranchStock::where('product_type', 'accessory')
+            ->where('product_id', $this->id)
+            ->sum('stock');
+
+        $this->updateQuietly(['stock' => $total]);
+
+        return $total;
+    }
 }

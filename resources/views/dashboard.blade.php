@@ -35,10 +35,18 @@
             </div>
         @endif
     </div>
-    <a href="/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/40 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-teal-800">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-        <span>Kembali ke Beranda</span>
-    </a>
+    <div class="flex flex-wrap items-center gap-2">
+        @if(in_array($role, ['ADMIN', 'KARYAWAN']))
+            <a href="{{ route('cashier.index') }}" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-900 shadow-md hover:bg-amber-300 transition focus:outline-none focus:ring-2 focus:ring-amber-300">
+                <i class="bi bi-shop-window" aria-hidden="true"></i>
+                <span>Layani Pembelian (Kasir)</span>
+            </a>
+        @endif
+        <a href="/" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/40 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-teal-800">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Kembali ke Beranda</span>
+        </a>
+    </div>
 </div>
 
 @if($role === 'ADMIN')
@@ -168,44 +176,171 @@
         </div>
     </div>
 @elseif($role === 'KARYAWAN')
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+    <!-- Banner Cabang Karyawan -->
+    <div class="bg-white rounded-2xl shadow-sm border border-teal-100 p-6 mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold uppercase tracking-wider mb-2">
+                <i class="bi bi-geo-alt-fill"></i> Cabang Tempat Tugas Anda
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-800">
+                {{ $employeeBranch->name ?? 'Cabang Optik Gumelar' }}
+                <span class="text-sm font-normal text-slate-400">({{ $employeeBranch->code ?? '-' }})</span>
+            </h2>
+            <p class="text-slate-600 text-sm mt-1">
+                <i class="bi bi-pin-map me-1 text-teal-700"></i>{{ $employeeBranch->address ?? 'Alamat cabang belum diatur' }}
+                @if(!empty($employeeBranch->phone))
+                    <span class="mx-2 text-slate-300">|</span>
+                    <i class="bi bi-telephone me-1 text-teal-700"></i>{{ $employeeBranch->phone }}
+                @endif
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('cashier.index') }}" class="btn btn-warning text-dark btn-sm fw-bold px-3 py-2 rounded-xl shadow-sm">
+                <i class="bi bi-shop-window me-1"></i> Kasir Cabang
+            </a>
+            <a href="{{ route('stocks.index', ['branch_id' => $employeeBranch->id ?? null]) }}" class="btn btn-outline-teal btn-sm fw-semibold px-3 py-2 rounded-xl">
+                <i class="bi bi-boxes me-1"></i> Inventaris Cabang
+            </a>
+            <a href="{{ route('orders.index') }}" class="btn btn-teal text-white btn-sm fw-semibold px-3 py-2 rounded-xl">
+                <i class="bi bi-receipt me-1"></i> Pesanan Cabang
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistik Personal Cabang Karyawan -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Lensa</p>
-                    <h3 class="text-3xl font-extrabold text-slate-800 mt-2">{{ $totalLenses }}</h3>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Stok Fisik di Cabang</p>
+                    <h3 class="text-2xl font-extrabold text-teal-800 mt-1">{{ number_format($employeeBranchStock, 0, ',', '.') }} unit</h3>
+                    <span class="text-xs text-slate-500">Total akumulasi stok cabang</span>
                 </div>
-                <div class="bg-amber-50 text-amber-600 w-12 h-12 rounded-2xl flex items-center justify-center text-xl"><i class="bi bi-circle-square"></i></div>
+                <div class="bg-teal-50 text-teal-700 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-boxes"></i></div>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Frame</p>
-                    <h3 class="text-3xl font-extrabold text-slate-800 mt-2">{{ $totalFrames }}</h3>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Pesanan Menunggu</p>
+                    <h3 class="text-2xl font-extrabold text-amber-600 mt-1">{{ $employeeBranchPendingOrders }}</h3>
+                    <span class="text-xs text-slate-500">Perlu diproses / di-acc</span>
                 </div>
-                <div class="bg-emerald-50 text-emerald-600 w-12 h-12 rounded-2xl flex items-center justify-center text-xl"><i class="bi bi-eyeglasses"></i></div>
+                <div class="bg-amber-50 text-amber-600 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Pesanan Cabang</p>
+                    <h3 class="text-2xl font-extrabold text-blue-600 mt-1">{{ $employeeBranchOrdersCount }}</h3>
+                    <span class="text-xs text-slate-500">Semua riwayat pesanan</span>
+                </div>
+                <div class="bg-blue-50 text-blue-600 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-receipt"></i></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Omzet Selesai Cabang</p>
+                    <h3 class="text-2xl font-extrabold text-emerald-600 mt-1">Rp {{ number_format($employeeBranchRevenue, 0, ',', '.') }}</h3>
+                    <span class="text-xs text-slate-500">Pesanan terkonfirmasi selesai</span>
+                </div>
+                <div class="bg-emerald-50 text-emerald-600 w-11 h-11 rounded-2xl flex items-center justify-center text-lg"><i class="bi bi-cash-stack"></i></div>
             </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Menu Akses Cepat & Pesanan Cabang Terbaru -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Menu Cepat Kelola -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
-            <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="bi bi-lightning-charge text-amber-500"></i> Aksi Cepat</h3>
+            <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+                <i class="bi bi-lightning-charge text-amber-500"></i> Kelola Produk & Stok
+            </h3>
             <div class="space-y-3">
-                <a href="/lenses" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-circle-square"></i> Kelola Lensa</span><i class="bi bi-chevron-right text-xs"></i></a>
-                <a href="/frames" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-eyeglasses"></i> Kelola Frame</span><i class="bi bi-chevron-right text-xs"></i></a>
-                <a href="{{ route('stocks.index') }}" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-slate-600 hover:text-teal-700 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-boxes"></i> Detail Stok Cabang Saya</span><i class="bi bi-chevron-right text-xs"></i></a>
-                <a href="/orders" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-receipt"></i> Kelola Pesanan</span><i class="bi bi-chevron-right text-xs"></i></a>
+                <a href="/frames" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-800 transition text-sm font-semibold border border-slate-100">
+                    <span class="flex items-center gap-3"><i class="bi bi-eyeglasses text-teal-700"></i> Kelola Stok Frame Cabang</span>
+                    <i class="bi bi-chevron-right text-xs text-slate-400"></i>
+                </a>
+                <a href="/lenses" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-800 transition text-sm font-semibold border border-slate-100">
+                    <span class="flex items-center gap-3"><i class="bi bi-circle-square text-teal-700"></i> Kelola Stok Lensa Cabang</span>
+                    <i class="bi bi-chevron-right text-xs text-slate-400"></i>
+                </a>
+                <a href="/accessories" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-800 transition text-sm font-semibold border border-slate-100">
+                    <span class="flex items-center gap-3"><i class="bi bi-box-seam text-teal-700"></i> Kelola Aksesoris Cabang</span>
+                    <i class="bi bi-chevron-right text-xs text-slate-400"></i>
+                </a>
+                <a href="{{ route('stocks.index') }}" class="w-full flex items-center justify-between p-3 rounded-xl bg-teal-50 text-teal-800 transition text-sm font-semibold border border-teal-200">
+                    <span class="flex items-center gap-3"><i class="bi bi-journal-text text-teal-700"></i> Detail Stok & Log Mutasi</span>
+                    <i class="bi bi-chevron-right text-xs text-teal-600"></i>
+                </a>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
-            <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="bi bi-clock-history text-blue-500"></i> Status Hari Ini</h3>
-            <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
-                <p class="text-sm font-semibold text-slate-700">Produk siap dipantau dan pesanan dapat dikonfirmasi.</p>
-                <p class="text-xs text-slate-400 mt-2">Total item aktif: {{ $totalProducts }}</p>
+        <!-- Tabel Pesanan Cabang Terbaru -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="bi bi-clock-history text-teal-700"></i> Pesanan Terbaru Cabang {{ $employeeBranch->name ?? '' }}
+                </h3>
+                <a href="{{ route('orders.index') }}" class="text-xs font-bold text-teal-700 hover:text-teal-900">
+                    Lihat Semua &rarr;
+                </a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600">
+                    <thead class="text-xs text-slate-400 uppercase bg-slate-50">
+                        <tr>
+                            <th class="py-2.5 px-3">Order</th>
+                            <th class="py-2.5 px-3">Pelanggan</th>
+                            <th class="py-2.5 px-3">Item Produk</th>
+                            <th class="py-2.5 px-3">Total</th>
+                            <th class="py-2.5 px-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($employeeBranchRecentOrders as $order)
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="py-2.5 px-3 font-semibold text-slate-800">
+                                    #{{ $order->id }}
+                                    <div class="text-[11px] text-slate-400">{{ $order->created_at->format('d M Y') }}</div>
+                                </td>
+                                <td class="py-2.5 px-3">
+                                    <div class="font-semibold text-slate-800">{{ $order->user->name ?? 'Tamu' }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $order->user->phone ?? '-' }}</div>
+                                </td>
+                                <td class="py-2.5 px-3">
+                                    <div class="line-clamp-1">
+                                        {{ $order->frame->name ?? ($order->lens->name ?? ($order->accessory->name ?? 'Produk')) }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">{{ $order->quantity }} pcs</div>
+                                </td>
+                                <td class="py-2.5 px-3 font-bold text-teal-800">
+                                    Rp {{ number_format($order->total_price, 0, ',', '.') }}
+                                </td>
+                                <td class="py-2.5 px-3">
+                                    @if($order->status === 'pending')
+                                        <span class="badge bg-amber-100 text-amber-800 border border-amber-200">Pending</span>
+                                    @elseif($order->status === 'selesai')
+                                        <span class="badge bg-emerald-100 text-emerald-800 border border-emerald-200">Selesai</span>
+                                    @else
+                                        <span class="badge bg-rose-100 text-rose-800 border border-rose-200">Batal</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-slate-400">
+                                    Belum ada pesanan untuk cabang ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -259,6 +394,7 @@
                             <th>Total</th>
                             <th>Status</th>
                             <th>Keterangan</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -277,7 +413,7 @@
                                 <td>{{ $order->quantity }}</td>
                                 <td>Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
                                 <td>
-                                    <span class="badge bg-{{ $order->status === 'selesai' ? 'success' : ($order->status === 'batal' ? 'danger' : 'warning') }} text-white">
+                                    <span class="badge bg-{{ $order->status === 'selesai' ? 'success' : ($order->status === 'batal' ? 'danger' : 'warning text-dark') }}">
                                         {{ strtoupper($order->status) }}
                                     </span>
                                 </td>
@@ -290,10 +426,21 @@
                                         Pesanan dibatalkan.
                                     @endif
                                 </td>
+                                <td class="text-center text-nowrap">
+                                    @if($order->status === 'pending')
+                                        <a href="{{ route('orders.index') }}" class="btn btn-sm btn-teal text-white fw-bold px-3 shadow-sm">
+                                            <i class="bi bi-credit-card me-1"></i>Bayar
+                                        </a>
+                                    @else
+                                        <a href="{{ route('orders.index') }}" class="btn btn-sm btn-outline-teal fw-semibold px-3">
+                                            Detail
+                                        </a>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">Belum ada data pesanan.</td>
+                                <td colspan="7" class="text-center py-4 text-muted">Belum ada data pesanan.</td>
                             </tr>
                         @endforelse
                     </tbody>

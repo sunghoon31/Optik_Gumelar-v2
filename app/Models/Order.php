@@ -11,6 +11,9 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
+        'customer_name',
+        'order_source',
+        'cashier_id',
         'product_type',
         'product_id',
         'product_key',
@@ -44,6 +47,11 @@ class Order extends Model
             'prescription' => 'array',
             'stock_deducted' => 'boolean',
         ];
+    }
+
+    public function cashier()
+    {
+        return $this->belongsTo(User::class, 'cashier_id');
     }
 
     public function user()

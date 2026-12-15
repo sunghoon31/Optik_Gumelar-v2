@@ -8,6 +8,7 @@ use App\Models\BranchStock;
 use App\Models\Frame;
 use App\Models\Lens;
 use App\Models\StockLog;
+use App\Services\StockExcelExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -163,80 +164,76 @@ class StockController extends Controller
         return back()->with('success', 'Pembaruan stok berhasil disimpan.');
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, StockExcelExportService $exporter): StreamedResponse
     {
         $user = Auth::user();
+        $branches = Branch::orderBy('name')->get();
         $branchId = ($user->role === 'KARYAWAN' && $user->branch_id)
             ? $user->branch_id
-            : (int) $request->query('branch_id', 1);
+            : (int) $request->query('branch_id', $branches->first()?->id ?? 1);
 
-        $branch = Branch::find($branchId);
-        $branchName = $branch ? str_replace(' ', '_', $branch->name) : 'Cabang';
+        $branch = Branch::find($branchId) ?? $branches->first();
         $exportMode = $request->query('mode', 'stocks'); // 'stocks' or 'mutations'
+        $selectedType = $request->query('type', 'all');
+        $search = trim($request->query('q', ''));
 
-        $filename = "Laporan_{$exportMode}_{$branchName}_" . date('Ymd_His') . ".csv";
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
-
-        return response()->stream(function () use ($branchId, $branch, $exportMode) {
-            $handle = fopen('php://output', 'w');
-            // Menulis UTF-8 BOM agar Microsoft Excel membaca karakter dengan benar
-            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-
-            if ($exportMode === 'mutations') {
-                // Header Laporan Mutasi
-                fputcsv($handle, ['ID', 'Waktu', 'Cabang', 'Petugas/Karyawan', 'Tipe Mutasi', 'Kategori', 'Nama Produk', 'Jumlah', 'Stok Sebelum', 'Stok Sesudah', 'Catatan/Keterangan']);
-
-                $logs = StockLog::where('branch_id', $branchId)->with(['user', 'branch'])->latest()->get();
-                foreach ($logs as $log) {
-                    fputcsv($handle, [
-                        $log->id,
-                        $log->created_at->format('d/m/Y H:i:s'),
-                        $log->branch?->name ?? '-',
-                        $log->user?->name ?? 'Sistem',
-                        $log->type,
-                        ucfirst($log->product_type),
-                        $log->product_name,
-                        $log->quantity,
-                        $log->stock_before,
-                        $log->stock_after,
-                        $log->notes,
-                    ]);
-                }
-            } else {
-                // Header Laporan Stok
-                fputcsv($handle, ['No', 'Cabang', 'Kategori', 'Nama Produk', 'Harga Satuan (Rp)', 'Stok Cabang Ini', 'Total Stok Seluruh Cabang']);
-
-                $stocks = BranchStock::where('branch_id', $branchId)->get();
-                $i = 1;
-                foreach ($stocks as $bs) {
-                    $product = match ($bs->product_type) {
-                        'frame' => Frame::find($bs->product_id),
-                        'lens' => Lens::find($bs->product_id),
-                        'accessory' => Accessory::find($bs->product_id),
-                        default => null,
-                    };
-
-                    fputcsv($handle, [
-                        $i++,
-                        $branch?->name ?? '-',
-                        $product?->category ?? ucfirst($bs->product_type),
-                        $product?->name ?? ('Produk #' . $bs->product_id),
-                        $product?->price ?? 0,
-                        $bs->stock,
-                        $product?->stock ?? $bs->stock,
-                    ]);
-                }
+        if ($exportMode === 'mutations') {
+            $logQuery = StockLog::where('branch_id', $branchId)->with(['user', 'branch'])->latest();
+            if ($selectedType !== 'all') {
+                $logQuery->where('product_type', $selectedType);
             }
+            if (!empty($search)) {
+                $searchPattern = '%' . strtolower($search) . '%';
+                $logQuery->where(function ($q) use ($searchPattern) {
+                    $q->where('product_name', 'like', $searchPattern)
+                      ->orWhere('notes', 'like', $searchPattern)
+                      ->orWhereHas('user', function ($uq) use ($searchPattern) {
+                          $uq->where('name', 'like', $searchPattern);
+                      });
+                });
+            }
+            $logs = $logQuery->get();
 
-            fclose($handle);
-        }, 200, $headers);
+            return $exporter->exportMutationReport($branch, $logs, $user, $selectedType, $search);
+        }
+
+        // Export mode: stocks
+        $stockQuery = BranchStock::where('branch_id', $branchId);
+        if ($selectedType !== 'all') {
+            $stockQuery->where('product_type', $selectedType);
+        }
+        $branchStocks = $stockQuery->get();
+
+        $items = $branchStocks->map(function ($bs) {
+            $product = match ($bs->product_type) {
+                'frame' => Frame::find($bs->product_id),
+                'lens' => Lens::find($bs->product_id),
+                'accessory' => Accessory::find($bs->product_id),
+                default => null,
+            };
+
+            return [
+                'id' => $bs->id,
+                'branch_id' => $bs->branch_id,
+                'product_type' => $bs->product_type,
+                'product_id' => $bs->product_id,
+                'product_name' => $product?->name ?? 'Produk #' . $bs->product_id,
+                'category' => $product?->category ?? ucfirst($bs->product_type),
+                'price' => $product?->price ?? 0,
+                'stock' => $bs->stock,
+                'total_all_branches' => $product?->stock ?? 0,
+            ];
+        });
+
+        if (!empty($search)) {
+            $searchLower = strtolower($search);
+            $items = $items->filter(function ($item) use ($searchLower) {
+                return str_contains(strtolower($item['product_name']), $searchLower)
+                    || str_contains(strtolower($item['category']), $searchLower);
+            });
+        }
+
+        return $exporter->exportStockReport($branch, $items->values(), $user, $selectedType, $search);
     }
 }
 

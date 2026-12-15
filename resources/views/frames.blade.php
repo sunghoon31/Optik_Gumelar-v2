@@ -6,11 +6,41 @@
 <div class="container-fluid px-4">
     <div class="row justify-content-center">
         <div class="col-lg-12 content">
+            <!-- Branch Context Alert -->
+            @if(auth()->user()->role === 'KARYAWAN')
+                <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center justify-content-between shadow-sm border-0">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-geo-alt-fill text-primary fs-5 me-2"></i>
+                        <span>Anda mengelola stok untuk cabang: <strong>{{ $activeBranch->name ?? 'Cabang Tidak Ditentukan' }}</strong> ({{ $activeBranch->address ?? '' }})</span>
+                    </div>
+                    <span class="badge bg-primary px-3 py-2">Karyawan Cabang</span>
+                </div>
+            @else
+                <div class="card border-0 shadow-sm mb-3 bg-light">
+                    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-shop text-primary fs-5 me-2"></i>
+                            <span class="fw-semibold text-dark">Fokus Cabang Aktif: <span class="text-primary">{{ $activeBranch->name ?? 'Semua Cabang' }}</span></span>
+                        </div>
+                        <form method="GET" action="{{ route('frames.index') }}" class="d-flex align-items-center gap-2 m-0">
+                            <label class="form-label mb-0 small fw-bold text-muted text-nowrap">Ganti Cabang Kelola:</label>
+                            <select name="branch_id" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                                @foreach($branches as $b)
+                                    <option value="{{ $b->id }}" {{ $activeBranch && $activeBranch->id == $b->id ? 'selected' : '' }}>
+                                        {{ $b->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
                     <h5 class="mb-0 fw-bold"><i class="bi bi-eyeglasses me-2"></i>Data Frame Kacamata</h5>
                     <div class="d-flex gap-2">
-                        <a href="{{ route('stocks.index', ['type' => 'frame']) }}" class="btn btn-outline-light btn-sm fw-semibold px-3">
+                        <a href="{{ route('stocks.index', ['type' => 'frame', 'branch_id' => $activeBranch->id ?? null]) }}" class="btn btn-outline-light btn-sm fw-semibold px-3">
                             <i class="bi bi-boxes me-1"></i> Detail Stok Cabang
                         </a>
                         <button class="btn btn-light btn-sm text-primary fw-semibold px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#createFrameModal">
@@ -34,13 +64,16 @@
                                     <th>Nama Frame</th>
                                     <th>Kategori</th>
                                     <th>Harga</th>
-                                    <th>Total Stok</th>
-                                    <th>Stok Cabang</th>
+                                    <th class="text-center bg-primary bg-opacity-10 text-primary">Stok {{ $activeBranch->name ?? 'Cabang' }}</th>
+                                    <th class="text-center">Total (4 Cabang)</th>
                                     <th class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($frames as $frame)
+                                    @php
+                                        $currentBranchStock = $frame->getStockForBranch($activeBranch->id ?? 0);
+                                    @endphp
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>
@@ -49,17 +82,24 @@
                                             @elseif($img = \App\Services\ProductImageCatalog::pathFor('frame', $frame->name))
                                                 <img src="{{ asset($img) }}" alt="{{ $frame->name }}" class="rounded border object-fit-cover" style="width: 45px; height: 45px;">
                                             @else
-                                                <div class="rounded border bg-light d-flex align-items-center justify-center text-muted" style="width: 45px; height: 45px;"><i class="bi bi-image"></i></div>
+                                                <div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted" style="width: 45px; height: 45px;"><i class="bi bi-image"></i></div>
                                             @endif
                                         </td>
                                         <td class="fw-semibold text-dark">{{ $frame->name }}</td>
                                         <td><span class="badge bg-light text-dark border">{{ $frame->category }}</span></td>
                                         <td>Rp {{ number_format($frame->price, 0, ',', '.') }}</td>
-                                        <td><span class="badge bg-primary fs-6">{{ $frame->stock }}</span></td>
-                                        <td>
-                                            <a href="{{ route('stocks.index', ['type' => 'frame', 'q' => $frame->name]) }}" class="btn btn-outline-info btn-sm text-dark">
-                                                <i class="bi bi-boxes me-1"></i>Lihat Stok
-                                            </a>
+                                        <td class="text-center bg-primary bg-opacity-10">
+                                            <span class="badge {{ $currentBranchStock > 0 ? 'bg-success' : 'bg-danger' }} fs-6">
+                                                {{ $currentBranchStock }} unit
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-secondary fs-6">{{ $frame->stock }} unit</span>
+                                            <div class="small mt-1">
+                                                <a href="{{ route('stocks.index', ['type' => 'frame', 'q' => $frame->name]) }}" class="text-decoration-none">
+                                                    <i class="bi bi-box-arrow-up-right me-1"></i>Rincian 4 Cabang
+                                                </a>
+                                            </div>
                                         </td>
                                         <td class="text-center text-nowrap">
                                             <button type="button" class="btn btn-outline-primary btn-sm btn-edit-frame me-1" 
@@ -70,8 +110,10 @@
                                                 data-category="{{ $frame->category }}" 
                                                 data-description="{{ $frame->description }}" 
                                                 data-price="{{ $frame->price }}" 
-                                                data-stock="{{ $frame->stock }}">
-                                                <i class="bi bi-pencil-square"></i>
+                                                data-stock="{{ $currentBranchStock }}"
+                                                data-branch-id="{{ $activeBranch->id ?? '' }}"
+                                                data-branch-name="{{ $activeBranch->name ?? '' }}">
+                                                <i class="bi bi-pencil-square me-1"></i>Edit
                                             </button>
                                             <button type="button" class="btn btn-outline-danger btn-sm btn-delete-frame" 
                                                 data-bs-toggle="modal" 
@@ -108,6 +150,7 @@
             </div>
             <form action="{{ route('frames.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" name="branch_id" value="{{ $activeBranch->id ?? '' }}">
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Nama Frame</label>
@@ -132,8 +175,9 @@
                             <input type="number" name="price" class="form-control" min="0" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Jumlah Stok Awal</label>
+                            <label class="form-label fw-semibold">Stok Awal Cabang ({{ $activeBranch->name ?? 'Cabang' }})</label>
                             <input type="number" name="stock" class="form-control" min="0" value="10" required>
+                            <small class="text-muted d-block mt-1"><i class="bi bi-info-circle me-1"></i>Stok awal ini disimpan di cabang <strong>{{ $activeBranch->name ?? '-' }}</strong>. Total stok produk akan diakumulasikan otomatis.</small>
                         </div>
                     </div>
                 </div>
@@ -157,6 +201,7 @@
             <form id="editFrameForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="branch_id" id="edit-frame-branch-id" value="{{ $activeBranch->id ?? '' }}">
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Nama Frame</label>
@@ -181,8 +226,9 @@
                             <input type="number" name="price" id="edit-frame-price" class="form-control" min="0" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Stok</label>
+                            <label class="form-label fw-semibold">Stok di Cabang <span id="edit-branch-name-label" class="text-primary fw-bold">{{ $activeBranch->name ?? '' }}</span></label>
                             <input type="number" name="stock" id="edit-frame-stock" class="form-control" min="0" required>
+                            <small class="text-muted d-block mt-1"><i class="bi bi-shield-check me-1"></i>Hanya memperbarui stok fisik cabang ini. Total produk dihitung otomatis dari akumulasi seluruh cabang.</small>
                         </div>
                     </div>
                 </div>
@@ -220,12 +266,21 @@
 <script>
     $(document).on('click', '.btn-edit-frame', function () {
         const id = $(this).data('id');
+        const branchId = $(this).data('branch-id');
+        const branchName = $(this).data('branch-name');
+
         $('#editFrameForm').attr('action', `/frames/${id}`);
         $('#edit-frame-name').val($(this).data('name'));
         $('#edit-frame-category').val($(this).data('category'));
         $('#edit-frame-description').val($(this).data('description'));
         $('#edit-frame-price').val($(this).data('price'));
         $('#edit-frame-stock').val($(this).data('stock'));
+        if (branchId) {
+            $('#edit-frame-branch-id').val(branchId);
+        }
+        if (branchName) {
+            $('#edit-branch-name-label').text(branchName);
+        }
     });
 
     $(document).on('click', '.btn-delete-frame', function () {

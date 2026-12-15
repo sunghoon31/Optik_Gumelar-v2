@@ -1,0 +1,330 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-03T13:30:00.000Z" agent="Antigravity UML Generator" version="24.7.5" type="device">
+  <diagram id="optik_gumelar_class_diagram" name="Class Diagram Optik Gumelar">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2300" pageHeight="1600" background="#f8fafc" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_banner" value="&lt;div style=&quot;text-align: left; padding: 12px 16px; font-family: Segoe UI, sans-serif;&quot;&gt;&lt;div style=&quot;font-size: 22px; font-weight: bold; color: #0f172a; letter-spacing: -0.5px;&quot;&gt;CLASS DIAGRAM ARSITEKTUR &amp;amp; DATABASE — OPTIK GUMELAR&lt;/div&gt;&lt;div style=&quot;font-size: 13px; color: #475569; margin-top: 4px;&quot;&gt;Spesifikasi Lengkap: Model Eloquent, Relasi Antar-Entitas, Inventori Multi-Cabang, Transaksi Kasir POS, dan Katalog Produk&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.5;shadow=1;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="50" y="40" width="2180" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_org" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; font-weight: bold; font-size: 13px; color: #1e3a8a; padding: 6px 12px;&quot;&gt;PACKAGE: Organization &amp;amp; Users&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#93c5fd;fillColor=#eff6ff;opacity=60;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="50" y="140" width="780" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_inv" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; font-weight: bold; font-size: 13px; color: #065f46; padding: 6px 12px;&quot;&gt;PACKAGE: Multi-Branch Inventory &amp;amp; Stock Audit&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#6ee7b7;fillColor=#ecfdf5;opacity=60;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="50" y="650" width="780" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_cat" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; font-weight: bold; font-size: 13px; color: #0f766e; padding: 6px 12px;&quot;&gt;PACKAGE: Product Catalog (Polymorphic Entities)&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#5eead4;fillColor=#f0fdfa;opacity=60;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="50" y="1090" width="1120" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_ord" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; font-weight: bold; font-size: 13px; color: #3730a3; padding: 6px 12px;&quot;&gt;PACKAGE: Sales Orders &amp;amp; POS Checkout&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#a5b4fc;fillColor=#eef2ff;opacity=60;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="860" y="140" width="470" height="920" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_app" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; font-weight: bold; font-size: 13px; color: #334155; padding: 6px 12px;&quot;&gt;PACKAGE: Application Controllers &amp;amp; Domain Services&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#94a3b8;fillColor=#f8fafc;opacity=70;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="1360" y="140" width="470" height="1380" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_legend" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; font-weight: bold; font-size: 13px; color: #475569; padding: 6px 12px;&quot;&gt;DIAGRAM NOTATION &amp;amp; LEGEND&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;dashed=1;dashPattern=6 4;strokeWidth=1.5;strokeColor=#cbd5e1;fillColor=#ffffff;opacity=90;align=left;verticalAlign=top;" parent="1" vertex="1">
+          <mxGeometry x="1860" y="140" width="370" height="680" as="geometry" />
+        </mxCell>
+        <mxCell id="class_Branch" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #1d4ed8; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;Branch&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ code : string(50) [UQ, Index]&lt;/div&gt;&lt;div&gt;+ name : string(255)&lt;/div&gt;&lt;div&gt;+ phone : string(20) [null]&lt;/div&gt;&lt;div&gt;+ address : string(500)&lt;/div&gt;&lt;div&gt;+ latitude : decimal(10,7)&lt;/div&gt;&lt;div&gt;+ longitude : decimal(10,7)&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ employees() : HasMany&amp;lt;User&amp;gt;&lt;/div&gt;&lt;div&gt;+ stocks() : HasMany&amp;lt;BranchStock&amp;gt;&lt;/div&gt;&lt;div&gt;+ stockLogs() : HasMany&amp;lt;StockLog&amp;gt;&lt;/div&gt;&lt;div&gt;+ orders() : HasMany&amp;lt;Order&amp;gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#1d4ed8;" parent="1" vertex="1">
+          <mxGeometry x="80" y="190" width="320" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="class_User" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #1d4ed8; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model / Authenticatable&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;User&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ name : string(255)&lt;/div&gt;&lt;div&gt;+ email : string(255) [UQ]&lt;/div&gt;&lt;div&gt;+ email_verified_at : timestamp [null]&lt;/div&gt;&lt;div&gt;+ password : string(255)&lt;/div&gt;&lt;div&gt;+ role : string(20) [ADMIN|KARYAWAN|CUSTOMER]&lt;/div&gt;&lt;div&gt;+ branch_id : bigint [FK, null]&lt;/div&gt;&lt;div&gt;+ phone : string(30) [null]&lt;/div&gt;&lt;div&gt;+ address : string(500) [null]&lt;/div&gt;&lt;div&gt;+ google_id : string(255) [null]&lt;/div&gt;&lt;div&gt;+ remember_token : string(100) [null]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ isMasterAdmin() : bool&lt;/div&gt;&lt;div&gt;+ isKaryawan() : bool&lt;/div&gt;&lt;div&gt;+ branch() : BelongsTo&amp;lt;Branch&amp;gt;&lt;/div&gt;&lt;div&gt;+ orders() : HasMany&amp;lt;Order&amp;gt;&lt;/div&gt;&lt;div&gt;+ stockLogs() : HasMany&amp;lt;StockLog&amp;gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#1d4ed8;" parent="1" vertex="1">
+          <mxGeometry x="470" y="190" width="330" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="class_BranchStock" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #059669; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;BranchStock&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ branch_id : bigint [FK &amp;rarr; branches.id]&lt;/div&gt;&lt;div&gt;+ product_type : string(50) [frame|lens|accessory]&lt;/div&gt;&lt;div&gt;+ product_id : bigint [Polymorphic ID]&lt;/div&gt;&lt;div&gt;+ stock : int [default: 0]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ branch() : BelongsTo&amp;lt;Branch&amp;gt;&lt;/div&gt;&lt;div&gt;+ getProductAttribute() : Frame|Lens|Accessory&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#059669;" parent="1" vertex="1">
+          <mxGeometry x="80" y="700" width="320" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="class_StockLog" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #059669; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;StockLog&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ branch_id : bigint [FK &amp;rarr; branches.id]&lt;/div&gt;&lt;div&gt;+ user_id : bigint [FK &amp;rarr; users.id, null]&lt;/div&gt;&lt;div&gt;+ product_type : string(50) [frame|lens|accessory]&lt;/div&gt;&lt;div&gt;+ product_id : bigint [Polymorphic ID]&lt;/div&gt;&lt;div&gt;+ product_name : string(255)&lt;/div&gt;&lt;div&gt;+ type : enum [IN | OUT | ADJUSTMENT]&lt;/div&gt;&lt;div&gt;+ quantity : int&lt;/div&gt;&lt;div&gt;+ stock_before : int&lt;/div&gt;&lt;div&gt;+ stock_after : int&lt;/div&gt;&lt;div&gt;+ notes : text [null]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ branch() : BelongsTo&amp;lt;Branch&amp;gt;&lt;/div&gt;&lt;div&gt;+ user() : BelongsTo&amp;lt;User&amp;gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#059669;" parent="1" vertex="1">
+          <mxGeometry x="470" y="700" width="330" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="class_Frame" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #0d9488; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model / Product&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;Frame&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ catalog_key : string(100) [UQ, null]&lt;/div&gt;&lt;div&gt;+ name : string(255)&lt;/div&gt;&lt;div&gt;+ category : string(100)&lt;/div&gt;&lt;div&gt;+ description : text [null]&lt;/div&gt;&lt;div&gt;+ price : decimal(12,2)&lt;/div&gt;&lt;div&gt;+ stock : unsigned int [total pusat]&lt;/div&gt;&lt;div&gt;+ image : string(255) [null]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ branchStocks() : HasMany&amp;lt;BranchStock&amp;gt;&lt;/div&gt;&lt;div&gt;+ stockLogs() : HasMany&amp;lt;StockLog&amp;gt;&lt;/div&gt;&lt;div&gt;+ getStockForBranch(branchId: int) : int&lt;/div&gt;&lt;div&gt;+ syncTotalStock() : int&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#0d9488;" parent="1" vertex="1">
+          <mxGeometry x="80" y="1140" width="320" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="class_Lens" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #0d9488; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model / Product&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;Lens&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ catalog_key : string(100) [UQ, null]&lt;/div&gt;&lt;div&gt;+ name : string(255)&lt;/div&gt;&lt;div&gt;+ category : string(100)&lt;/div&gt;&lt;div&gt;+ description : text [null]&lt;/div&gt;&lt;div&gt;+ price : decimal(12,2)&lt;/div&gt;&lt;div&gt;+ stock : unsigned int [total pusat]&lt;/div&gt;&lt;div&gt;+ image : string(255) [null]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ branchStocks() : HasMany&amp;lt;BranchStock&amp;gt;&lt;/div&gt;&lt;div&gt;+ stockLogs() : HasMany&amp;lt;StockLog&amp;gt;&lt;/div&gt;&lt;div&gt;+ getStockForBranch(branchId: int) : int&lt;/div&gt;&lt;div&gt;+ syncTotalStock() : int&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#0d9488;" parent="1" vertex="1">
+          <mxGeometry x="450" y="1140" width="320" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="class_Accessory" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #0d9488; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model / Product&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;Accessory&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ catalog_key : string(100) [UQ, null]&lt;/div&gt;&lt;div&gt;+ name : string(255)&lt;/div&gt;&lt;div&gt;+ category : string(100)&lt;/div&gt;&lt;div&gt;+ description : text [null]&lt;/div&gt;&lt;div&gt;+ price : decimal(12,2)&lt;/div&gt;&lt;div&gt;+ stock : unsigned int [total pusat]&lt;/div&gt;&lt;div&gt;+ image : string(255) [null]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ branchStocks() : HasMany&amp;lt;BranchStock&amp;gt;&lt;/div&gt;&lt;div&gt;+ stockLogs() : HasMany&amp;lt;StockLog&amp;gt;&lt;/div&gt;&lt;div&gt;+ getStockForBranch(branchId: int) : int&lt;/div&gt;&lt;div&gt;+ syncTotalStock() : int&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#0d9488;" parent="1" vertex="1">
+          <mxGeometry x="820" y="1140" width="320" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="class_Order" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #4338ca; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Model&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;Order&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;&lt;b&gt;+ id : bigint [PK]&lt;/b&gt;&lt;/div&gt;&lt;div&gt;+ transaction_code : string(100) [Index]&lt;/div&gt;&lt;div&gt;+ user_id : bigint [FK &amp;rarr; users.id, null]&lt;/div&gt;&lt;div&gt;+ cashier_id : bigint [FK &amp;rarr; users.id, null]&lt;/div&gt;&lt;div&gt;+ customer_name : string(255) [null]&lt;/div&gt;&lt;div&gt;+ customer_phone : string(30) [null]&lt;/div&gt;&lt;div&gt;+ customer_address : string(500) [null]&lt;/div&gt;&lt;div&gt;+ order_source : string(20) [online|offline_pos]&lt;/div&gt;&lt;div&gt;+ product_type : enum [lens|frame|accessory]&lt;/div&gt;&lt;div&gt;+ product_id : bigint [Polymorphic FK]&lt;/div&gt;&lt;div&gt;+ product_key : string(100) [null]&lt;/div&gt;&lt;div&gt;+ product_name : string(255)&lt;/div&gt;&lt;div&gt;+ product_category : string(100) [null]&lt;/div&gt;&lt;div&gt;+ quantity : int [default: 1]&lt;/div&gt;&lt;div&gt;+ total_price : decimal(12,2)&lt;/div&gt;&lt;div&gt;+ notes : text [null]&lt;/div&gt;&lt;div&gt;+ status : enum [pending|selesai|batal]&lt;/div&gt;&lt;div&gt;+ payment_method : string(50) [bayar_di_toko|qris]&lt;/div&gt;&lt;div&gt;+ payment_status : string(30) [unpaid|paid|expired]&lt;/div&gt;&lt;div&gt;+ payment_receipt : string(255) [null]&lt;/div&gt;&lt;div&gt;+ midtrans_order_id : string(100) [null]&lt;/div&gt;&lt;div&gt;+ snap_redirect_url : text [null]&lt;/div&gt;&lt;div&gt;+ branch_id : string(50) [FK &amp;rarr; branches.code]&lt;/div&gt;&lt;div&gt;+ branch_name : string(255) [null]&lt;/div&gt;&lt;div&gt;+ branch_distance_km : decimal(8,2) [null]&lt;/div&gt;&lt;div&gt;+ buyer_latitude : decimal(10,7) [null]&lt;/div&gt;&lt;div&gt;+ buyer_longitude : decimal(10,7) [null]&lt;/div&gt;&lt;div&gt;+ planned_visit_day : string(20) [null]&lt;/div&gt;&lt;div&gt;+ planned_visit_date : date [null]&lt;/div&gt;&lt;div&gt;+ planned_visit_time : time [null]&lt;/div&gt;&lt;div&gt;+ prescription : json [array, null]&lt;/div&gt;&lt;div&gt;+ stock_deducted : boolean [default: false]&lt;/div&gt;&lt;div&gt;+ created_at : timestamp&lt;/div&gt;&lt;div&gt;+ updated_at : timestamp&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ user() : BelongsTo&amp;lt;User&amp;gt;&lt;/div&gt;&lt;div&gt;+ cashier() : BelongsTo&amp;lt;User&amp;gt;&lt;/div&gt;&lt;div&gt;+ branchRecord() : BelongsTo&amp;lt;Branch&amp;gt;&lt;/div&gt;&lt;div&gt;+ frame() : BelongsTo&amp;lt;Frame&amp;gt;&lt;/div&gt;&lt;div&gt;+ lens() : BelongsTo&amp;lt;Lens&amp;gt;&lt;/div&gt;&lt;div&gt;+ accessory() : BelongsTo&amp;lt;Accessory&amp;gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#4338ca;" parent="1" vertex="1">
+          <mxGeometry x="890" y="190" width="410" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="class_CashierController" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #334155; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Controller&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;CashierController&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;- stockService : StockController&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ index(Request) : View&lt;/div&gt;&lt;div&gt;+ store(Request) : JsonResponse&lt;/div&gt;&lt;div&gt;+ printReceipt(Order) : View&lt;/div&gt;&lt;div&gt;+ getProductByBarcode(Request) : JsonResponse&lt;/div&gt;&lt;div&gt;- deductStock(Order) : void&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#475569;" parent="1" vertex="1">
+          <mxGeometry x="1390" y="190" width="410" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="class_OrderController" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #334155; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Controller&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;OrderController&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;- midtrans : MidtransService&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ index() : View&lt;/div&gt;&lt;div&gt;+ store(Request) : RedirectResponse&lt;/div&gt;&lt;div&gt;+ show(Order) : View&lt;/div&gt;&lt;div&gt;+ updateStatus(Request, Order) : RedirectResponse&lt;/div&gt;&lt;div&gt;+ uploadReceipt(Request, Order) : RedirectResponse&lt;/div&gt;&lt;div&gt;+ invoice(Order) : View&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#475569;" parent="1" vertex="1">
+          <mxGeometry x="1390" y="430" width="410" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="class_StockController" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #334155; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Controller&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;StockController&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;- excelService : StockExcelExportService&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ index(Request) : View&lt;/div&gt;&lt;div&gt;+ update(Request) : RedirectResponse&lt;/div&gt;&lt;div&gt;+ adjust(Request) : RedirectResponse&lt;/div&gt;&lt;div&gt;+ export(Request) : BinaryFileResponse&lt;/div&gt;&lt;div&gt;- recordStockLog(...) : StockLog&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#475569;" parent="1" vertex="1">
+          <mxGeometry x="1390" y="690" width="410" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="class_MidtransService" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #0284c7; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Service&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;MidtransService&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;- serverKey : string&lt;/div&gt;&lt;div&gt;- isProduction : bool&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ createSnapToken(Order) : string&lt;/div&gt;&lt;div&gt;+ handleNotification(payload) : bool&lt;/div&gt;&lt;div&gt;+ checkStatus(orderId) : string&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#0284c7;" parent="1" vertex="1">
+          <mxGeometry x="1390" y="940" width="410" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="class_StockExcelExportService" value="&lt;div style=&quot;font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; width: 100%;&quot;&gt;&lt;div style=&quot;background-color: #0284c7; color: #ffffff; padding: 10px 8px; text-align: center; border-radius: 4px 4px 0 0;&quot;&gt;&lt;div style=&quot;font-size: 11px; font-style: italic; opacity: 0.9; letter-spacing: 0.5px;&quot;&gt;&amp;laquo;Service&amp;raquo;&lt;/div&gt;&lt;div style=&quot;font-size: 16px; font-weight: bold; margin-top: 2px;&quot;&gt;StockExcelExportService&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #ffffff; border-bottom: 1.5px solid #e2e8f0; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div&gt;- spreadsheet : Spreadsheet&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;padding: 10px 12px; font-size: 11.5px; font-family: Consolas, monospace; background-color: #fcfcfd; border-radius: 0 0 4px 4px; line-height: 1.6; color: #0f172a;&quot;&gt;&lt;div&gt;+ exportBranchStockReport(branchId) : Spreadsheet&lt;/div&gt;&lt;div&gt;+ exportStockAuditLog(filterParams) : Spreadsheet&lt;/div&gt;&lt;div&gt;- formatCurrencyCells(sheet) : void&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=2;fillColor=#ffffff;overflow=hidden;align=left;verticalAlign=top;spacing=0;strokeColor=#0284c7;" parent="1" vertex="1">
+          <mxGeometry x="1390" y="1150" width="410" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_box" value="&lt;div style=&quot;font-family: Segoe UI, sans-serif; padding: 12px; font-size: 11.5px; line-height: 1.6; color: #1e293b;&quot;&gt;&lt;div style=&quot;font-weight: bold; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px;&quot;&gt;KETERANGAN NOTASI &amp;amp; RELASI&lt;/div&gt;&lt;div style=&quot;margin-bottom: 12px;&quot;&gt;&lt;div style=&quot;font-weight: bold; color: #2563eb;&quot;&gt;&amp;bull; Relasi Asosiasi / FK (Garis Solid):&lt;/div&gt;&lt;div style=&quot;color: #475569; margin-left: 10px;&quot;&gt;Menghubungkan Primary Key (PK) ke Foreign Key (FK) antar-tabel Eloquent.&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;margin-bottom: 12px;&quot;&gt;&lt;div style=&quot;font-weight: bold; color: #059669;&quot;&gt;&amp;bull; Relasi Polimorfik (Garis Putus):&lt;/div&gt;&lt;div style=&quot;color: #475569; margin-left: 10px;&quot;&gt;Kolom &lt;i&gt;product_type&lt;/i&gt; &amp;amp; &lt;i&gt;product_id&lt;/i&gt; merujuk secara dinamis ke salah satu dari: Frame, Lens, atau Accessory.&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;margin-bottom: 12px;&quot;&gt;&lt;div style=&quot;font-weight: bold; color: #4338ca;&quot;&gt;&amp;bull; Kardinalitas / Multiplicity:&lt;/div&gt;&lt;div style=&quot;color: #475569; margin-left: 10px;&quot;&gt;&lt;b&gt;1&lt;/b&gt; : Tepat 1 entitas induk&lt;br/&gt;&lt;b&gt;0..1&lt;/b&gt; : Nol atau satu entitas (opsional/nullable)&lt;br/&gt;&lt;b&gt;0..*&lt;/b&gt; : Nol sampai banyak rekaman anak&lt;br/&gt;&lt;b&gt;1..*&lt;/b&gt; : Minimal satu rekaman&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;margin-bottom: 12px;&quot;&gt;&lt;div style=&quot;font-weight: bold; color: #334155;&quot;&gt;&amp;bull; Pewarnaan Modul:&lt;/div&gt;&lt;div style=&quot;color: #475569; margin-left: 10px;&quot;&gt;&lt;span style=&quot;color: #1d4ed8; font-weight: bold;&quot;&gt;Biru&lt;/span&gt;: Organisasi &amp;amp; User&lt;br/&gt;&lt;span style=&quot;color: #059669; font-weight: bold;&quot;&gt;Hijau&lt;/span&gt;: Multi-Cabang &amp;amp; Log Stok&lt;br/&gt;&lt;span style=&quot;color: #0d9488; font-weight: bold;&quot;&gt;Teal&lt;/span&gt;: Katalog Produk&lt;br/&gt;&lt;span style=&quot;color: #4338ca; font-weight: bold;&quot;&gt;Indigo&lt;/span&gt;: Pemesanan &amp;amp; Kasir POS&lt;br/&gt;&lt;span style=&quot;color: #334155; font-weight: bold;&quot;&gt;Abu-abu&lt;/span&gt;: Controller &amp;amp; Service&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;font-size: 10.5px; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 6px;&quot;&gt;Kompatibel 100% dengan Draw.io Desktop, VS Code Extension, dan Web diagrams.net.&lt;/div&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;rounded=1;shadow=1;strokeWidth=1.5;strokeColor=#cbd5e1;fillColor=#ffffff;align=left;verticalAlign=top;overflow=hidden;" parent="1" vertex="1">
+          <mxGeometry x="1880" y="190" width="330" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_Branch_User" value="employs &amp;rarr;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#1d4ed8;fontColor=#1e293b;fontSize=11;;exitX=1.0;exitY=0.3;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Branch" target="class_User">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_Branch_User_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_User" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_User_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_User" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_BranchStock" value="maintains" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#059669;fontColor=#1e293b;fontSize=11;;exitX=0.3;exitY=1.0;exitDx=0;exitDy=0;entryX=0.3;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Branch" target="class_BranchStock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_Branch_BranchStock_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_BranchStock" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_BranchStock_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_BranchStock" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_StockLog" value="tracks log" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#059669;fontColor=#1e293b;fontSize=11;;exitX=1.0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.0;entryY=0.15;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Branch" target="class_StockLog">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="520" />
+              <mxPoint x="450" y="520" />
+              <mxPoint x="450" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_StockLog_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_StockLog" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_StockLog_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_StockLog" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_User_StockLog" value="records" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#059669;fontColor=#1e293b;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_User" target="class_StockLog">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_User_StockLog_s" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_User_StockLog" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_User_StockLog_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_User_StockLog" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_User_Customer_Order" value="places (customer) &amp;rarr;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#4338ca;fontColor=#1e293b;fontSize=11;;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.0;entryY=0.12;entryDx=0;entryDy=0" parent="1" edge="1" source="class_User" target="class_Order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_User_Customer_Order_s" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_User_Customer_Order" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_User_Customer_Order_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_User_Customer_Order" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_User_Cashier_Order" value="processes (cashier) &amp;rarr;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#4338ca;fontColor=#1e293b;fontSize=11;;exitX=1.0;exitY=0.55;exitDx=0;exitDy=0;entryX=0.0;entryY=0.25;entryDx=0;entryDy=0" parent="1" edge="1" source="class_User" target="class_Order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_User_Cashier_Order_s" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_User_Cashier_Order" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_User_Cashier_Order_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_User_Cashier_Order" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_Order" value="fulfills at branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#4338ca;fontColor=#1e293b;fontSize=11;;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Branch" target="class_Order">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="120" />
+              <mxPoint x="1095" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_Order_s" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_Order" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Branch_Order_t" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Branch_Order" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Frame" value="references &amp;rarr;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.3;exitY=1.0;exitDx=0;exitDy=0;entryX=0.3;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_BranchStock" target="class_Frame">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_BranchStock_Frame_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_BranchStock_Frame" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Frame_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_BranchStock_Frame" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Lens" value="references &amp;rarr;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_BranchStock" target="class_Lens">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="1070" />
+              <mxPoint x="510" y="1070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Lens_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_BranchStock_Lens" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Lens_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_BranchStock_Lens" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Accessory" value="references &amp;rarr;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.2;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_BranchStock" target="class_Accessory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="1050" />
+              <mxPoint x="880" y="1050" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Accessory_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_BranchStock_Accessory" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_BranchStock_Accessory_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_BranchStock_Accessory" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_StockLog_Lens" value="logs item" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_StockLog" target="class_Lens">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_StockLog_Lens_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_StockLog_Lens" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_StockLog_Lens_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_StockLog_Lens" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_StockLog_Accessory" value="logs item" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_StockLog" target="class_Accessory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="635" y="1070" />
+              <mxPoint x="980" y="1070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_StockLog_Accessory_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_StockLog_Accessory" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_StockLog_Accessory_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_StockLog_Accessory" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Accessory" value="purchases product" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.2;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Order" target="class_Accessory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="1050" />
+              <mxPoint x="980" y="1140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Accessory_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Order_Accessory" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Accessory_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Order_Accessory" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Lens" value="purchases product" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.1;exitY=1.0;exitDx=0;exitDy=0;entryX=0.7;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Order" target="class_Lens">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="1060" />
+              <mxPoint x="670" y="1060" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Lens_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Order_Lens" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Lens_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Order_Lens" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Frame" value="purchases product" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=5 3;strokeWidth=1.8;strokeColor=#0d9488;fontColor=#1e293b;fontSize=11;;exitX=0.02;exitY=1.0;exitDx=0;exitDy=0;entryX=0.75;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_Order" target="class_Frame">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="1075" />
+              <mxPoint x="320" y="1075" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Frame_s" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Order_Frame" vertex="1" connectable="0">
+          <mxGeometry x="-0.75" y="10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_Order_Frame_t" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontStyle=1;fontColor=#334155;labelBackgroundColor=#ffffff;rounded=1;" parent="rel_Order_Frame" vertex="1" connectable="0">
+          <mxGeometry x="0.75" y="-10" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dep_Cashier_Order" value="&amp;laquo;creates / manages&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeWidth=1.5;strokeColor=#64748b;fontColor=#475569;fontSize=11;;exitX=0.0;exitY=0.4;exitDx=0;exitDy=0;entryX=1.0;entryY=0.15;entryDx=0;entryDy=0" parent="1" edge="1" source="class_CashierController" target="class_Order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_OrderCtrl_Order" value="&amp;laquo;manages&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeWidth=1.5;strokeColor=#64748b;fontColor=#475569;fontSize=11;;exitX=0.0;exitY=0.35;exitDx=0;exitDy=0;entryX=1.0;entryY=0.45;entryDx=0;entryDy=0" parent="1" edge="1" source="class_OrderController" target="class_Order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_OrderCtrl_Midtrans" value="&amp;laquo;calls payment&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeWidth=1.5;strokeColor=#64748b;fontColor=#475569;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_OrderController" target="class_MidtransService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_StockCtrl_StockLog" value="&amp;laquo;records mutation&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeWidth=1.5;strokeColor=#64748b;fontColor=#475569;fontSize=11;;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.3;entryDx=0;entryDy=0" parent="1" edge="1" source="class_StockController" target="class_StockLog">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1390" y="800" />
+              <mxPoint x="830" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dep_StockCtrl_Excel" value="&amp;laquo;exports report&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeWidth=1.5;strokeColor=#64748b;fontColor=#475569;fontSize=11;;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0" parent="1" edge="1" source="class_StockController" target="class_StockExcelExportService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
