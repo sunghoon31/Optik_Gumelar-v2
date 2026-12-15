@@ -103,7 +103,15 @@ Route::middleware('auth')->group(function () {
             'batal' => \App\Models\Order::where('status', 'batal')->count(),
         ];
 
-        $role = $user?->role ?? 'PELANGGAN';
+        $role = strtoupper((string) ($user?->role ?? 'PELANGGAN'));
+
+        $adminPendingOrders = $role === 'ADMIN'
+            ? \App\Models\Order::where('status', 'pending')
+                ->with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])
+                ->latest()
+                ->take(10)
+                ->get()
+            : collect();
 
         // Karyawan-specific dashboard stats
         $employeeBranch = null;
@@ -113,7 +121,7 @@ Route::middleware('auth')->group(function () {
         $employeeBranchRevenue = 0;
         $employeeBranchRecentOrders = collect();
 
-        if ($user && $user->role === 'KARYAWAN') {
+        if ($user && $role === 'KARYAWAN') {
             $employeeBranch = $user->branch ?? \App\Models\Branch::first();
             if ($employeeBranch) {
                 $employeeBranchStock = (int) \App\Models\BranchStock::where('branch_id', $employeeBranch->id)->sum('stock');
@@ -132,7 +140,12 @@ Route::middleware('auth')->group(function () {
                 $employeeBranchRecentOrders = \App\Models\Order::where(function ($q) use ($employeeBranch) {
                     $q->where('branch_id', $employeeBranch->code)
                       ->orWhere('branch_id', (string) $employeeBranch->id);
-                })->with(['user', 'lens', 'frame', 'accessory'])->latest()->take(5)->get();
+                })
+                    ->with(['user', 'lens', 'frame', 'accessory'])
+                    ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+                    ->latest()
+                    ->take(10)
+                    ->get();
             }
         }
 
@@ -165,6 +178,7 @@ Route::middleware('auth')->group(function () {
             'branches',
             'branchStats',
             'orderStatusCounts',
+            'adminPendingOrders',
             'employeeBranch',
             'employeeBranchStock',
             'employeeBranchOrdersCount',
@@ -199,8 +213,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/checkout', [OrderController::class, 'confirmCheckout'])->name('checkout.confirm');
         Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
         Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])->name('orders.pay');
-        Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
-        Route::middleware(RoleMiddleware::class . ':KARYAWAN,ADMIN')->patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+        Route::middleware(RoleMiddleware::class . ':KARYAWAN,ADMIN')->group(function () {
+            Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+            Route::patch('/orders/{order}/verify-payment', [OrderController::class, 'verifyPayment'])->name('orders.verifyPayment');
+            Route::patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+        });
     });
 
     Route::middleware(RoleMiddleware::class . ':PELANGGAN')->group(function () {

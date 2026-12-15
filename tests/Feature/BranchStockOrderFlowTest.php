@@ -141,7 +141,7 @@ class BranchStockOrderFlowTest extends TestCase
             'category' => 'Premium',
             'brand' => 'Gumelar',
             'price' => 300000,
-            'stock' => 10,
+            'stock' => 8,
         ]);
 
         $branchStock = BranchStock::create([
@@ -174,14 +174,15 @@ class BranchStockOrderFlowTest extends TestCase
         $this->assertDatabaseHas('orders', [
             'id' => $order->id,
             'status' => 'selesai',
+            'payment_status' => 'paid',
             'stock_deducted' => true,
         ]);
 
         // 2. Stok cabang Cibiru terpotong dari 8 menjadi 6 (8 - 2)
         $this->assertSame(6, $branchStock->fresh()->stock);
 
-        // 3. Stok agregat produk induk terpotong dari 10 menjadi 8 (10 - 2)
-        $this->assertSame(8, $frame->fresh()->stock);
+        // 3. Stok agregat produk induk tersinkron dari 8 menjadi 6
+        $this->assertSame(6, $frame->fresh()->stock);
 
         // 4. Riwayat mutasi stok tercatat rapi di tabel stock_logs
         $this->assertDatabaseHas('stock_logs', [
@@ -193,6 +194,180 @@ class BranchStockOrderFlowTest extends TestCase
             'stock_before' => 8,
             'stock_after' => 6,
             'user_id' => $employee->id,
+        ]);
+    }
+
+    public function test_branch_employee_only_sees_and_manages_own_branch_orders_while_admin_manages_all(): void
+    {
+        $cinunuk = Branch::create([
+            'code' => 'cinunuk',
+            'name' => 'Optik Gumelar Cinunuk',
+            'address' => 'Jl. Cinunuk',
+            'phone' => '0811111111',
+            'latitude' => -6.9394,
+            'longitude' => 107.7386,
+        ]);
+        $cibiru = Branch::create([
+            'code' => 'cibiru',
+            'name' => 'Optik Gumelar Cibiru',
+            'address' => 'Jl. Cibiru',
+            'phone' => '0822222222',
+            'latitude' => -6.9288,
+            'longitude' => 107.7155,
+        ]);
+
+        $frame = Frame::create([
+            'name' => 'Frame Uji Isolasi',
+            'category' => 'Umum',
+            'price' => 200000,
+            'stock' => 10,
+        ]);
+        BranchStock::create(['branch_id' => $cinunuk->id, 'product_type' => 'frame', 'product_id' => $frame->id, 'stock' => 5]);
+        BranchStock::create(['branch_id' => $cibiru->id, 'product_type' => 'frame', 'product_id' => $frame->id, 'stock' => 5]);
+
+        $admin = User::factory()->create(['role' => 'ADMIN']);
+        $empCinunuk = User::factory()->create(['role' => 'KARYAWAN', 'branch_id' => $cinunuk->id]);
+        $customer = User::factory()->create(['role' => 'PELANGGAN']);
+
+        $orderCinunuk = Order::create([
+            'user_id' => $customer->id,
+            'product_type' => 'frame',
+            'product_id' => $frame->id,
+            'product_name' => 'Frame Uji Isolasi',
+            'quantity' => 1,
+            'total_price' => 200000,
+            'branch_id' => 'cinunuk',
+            'branch_name' => $cinunuk->name,
+            'transaction_code' => 'TRX-CINUNUK-01',
+            'status' => 'pending',
+            'stock_deducted' => false,
+        ]);
+        $orderCibiru = Order::create([
+            'user_id' => $customer->id,
+            'product_type' => 'frame',
+            'product_id' => $frame->id,
+            'product_name' => 'Frame Uji Isolasi',
+            'quantity' => 1,
+            'total_price' => 200000,
+            'branch_id' => 'cibiru',
+            'branch_name' => $cibiru->name,
+            'transaction_code' => 'TRX-CIBIRU-01',
+            'status' => 'pending',
+            'stock_deducted' => false,
+        ]);
+
+        // Karyawan Cinunuk hanya melihat pesanan Cinunuk di /orders, /kasir, dan /dashboard
+        $this->actingAs($empCinunuk)->get('/orders')
+            ->assertOk()
+            ->assertSee('TRX-CINUNUK-01')
+            ->assertDontSee('TRX-CIBIRU-01');
+
+        $this->actingAs($empCinunuk)->get('/kasir?tab=pesanan')
+            ->assertOk()
+            ->assertSee('TRX-CINUNUK-01')
+            ->assertDontSee('TRX-CIBIRU-01');
+
+        $this->actingAs($empCinunuk)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('TRX-CINUNUK-01')
+            ->assertSee('ACC')
+            ->assertDontSee('TRX-CIBIRU-01');
+
+        // Karyawan Cinunuk ditolak (403) jika mencoba memproses atau mengakses faktur pesanan Cibiru
+        $this->actingAs($empCinunuk)->patch("/orders/{$orderCibiru->id}/status", ['status' => 'selesai'])->assertForbidden();
+        $this->actingAs($empCinunuk)->patch("/orders/{$orderCibiru->id}/verify-payment", ['payment_action' => 'approve'])->assertForbidden();
+        $this->actingAs($empCinunuk)->get("/orders/{$orderCibiru->id}/invoice")->assertForbidden();
+
+        // Admin dapat melihat kedua cabang dan meng-ACC pesanan Cibiru dari dashboard
+        $this->actingAs($admin)->get('/orders')
+            ->assertOk()
+            ->assertSee('TRX-CINUNUK-01')
+            ->assertSee('TRX-CIBIRU-01');
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('TRX-CINUNUK-01')
+            ->assertSee('TRX-CIBIRU-01');
+
+        $this->actingAs($admin)->patch("/orders/{$orderCibiru->id}/status", [
+            'status' => 'selesai',
+            'redirect_to' => '/dashboard',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $orderCibiru->id,
+            'status' => 'selesai',
+            'payment_status' => 'paid',
+            'stock_deducted' => true,
+        ]);
+    }
+
+    public function test_staff_can_verify_qris_payment_and_customer_cannot_update_order_status(): void
+    {
+        $branch = Branch::create([
+            'code' => 'ciburaleng',
+            'name' => 'Optik Gumelar Ciburaleng',
+            'address' => 'Jl. Ciburaleng',
+            'phone' => '0833333333',
+            'latitude' => -6.9662,
+            'longitude' => 107.8181,
+        ]);
+
+        $frame = Frame::create([
+            'name' => 'Frame QRIS',
+            'category' => 'Premium',
+            'price' => 250000,
+            'stock' => 4,
+        ]);
+        BranchStock::create(['branch_id' => $branch->id, 'product_type' => 'frame', 'product_id' => $frame->id, 'stock' => 4]);
+
+        $employee = User::factory()->create(['role' => 'KARYAWAN', 'branch_id' => $branch->id]);
+        $customer = User::factory()->create(['role' => 'PELANGGAN']);
+
+        $order = Order::create([
+            'user_id' => $customer->id,
+            'product_type' => 'frame',
+            'product_id' => $frame->id,
+            'product_name' => 'Frame QRIS',
+            'quantity' => 1,
+            'total_price' => 250000,
+            'branch_id' => 'ciburaleng',
+            'transaction_code' => 'TRX-QRIS-01',
+            'status' => 'pending',
+            'payment_method' => 'qris',
+            'payment_status' => 'pending',
+            'stock_deducted' => false,
+        ]);
+
+        // Pelanggan dilarang mengubah status pesanan atau memverifikasi pembayaran sendiri
+        $this->actingAs($customer)->patch("/orders/{$order->id}/status", ['status' => 'selesai'])->assertForbidden();
+        $this->actingAs($customer)->patch("/orders/{$order->id}/verify-payment", ['payment_action' => 'approve'])->assertForbidden();
+
+        // Karyawan cabang memverifikasi pembayaran QRIS dari tab Pesanan di Kasir
+        $redirectTarget = route('cashier.index', ['branch_id' => $branch->id, 'tab' => 'pesanan'], false);
+        $this->actingAs($employee)->patch("/orders/{$order->id}/verify-payment", [
+            'payment_action' => 'approve',
+            'redirect_to' => $redirectTarget,
+        ])->assertRedirect($redirectTarget);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'pending',
+            'payment_status' => 'paid',
+            'stock_deducted' => false,
+        ]);
+
+        // Karyawan cabang meng-ACC pesanan menjadi selesai dari Kasir
+        $this->actingAs($employee)->patch("/orders/{$order->id}/status", [
+            'status' => 'selesai',
+            'redirect_to' => $redirectTarget,
+        ])->assertRedirect($redirectTarget);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'selesai',
+            'payment_status' => 'paid',
+            'stock_deducted' => true,
         ]);
     }
 }

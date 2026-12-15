@@ -9,6 +9,7 @@ use App\Models\Frame;
 use App\Models\Lens;
 use App\Models\Order;
 use App\Models\StockLog;
+use App\Models\User;
 use App\Services\CatalogProductService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,19 +23,32 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Order::with(['user', 'lens', 'frame', 'accessory', 'branchRecord'])->latest();
+        $role = strtoupper((string) $user->role);
+        $query = Order::with(['user', 'cashier', 'lens', 'frame', 'accessory', 'branchRecord'])->latest();
 
-        if ($user->role === 'PELANGGAN') {
+        if ($role === 'PELANGGAN') {
             $query->where('user_id', $user->id);
-        } elseif ($user->role === 'KARYAWAN' && $user->branch_id) {
+        } elseif ($role === 'KARYAWAN' && $user->branch_id) {
             // Karyawan hanya mengelola pesanan cabangnya sendiri
             $branchCode = $user->branch?->code;
             $query->where(function ($q) use ($branchCode, $user) {
-                $q->where('branch_id', $branchCode)->orWhere('branch_id', (string) $user->branch_id);
+                if ($branchCode) {
+                    $q->where('branch_id', $branchCode)->orWhere('branch_id', (string) $user->branch_id);
+                } else {
+                    $q->where('branch_id', (string) $user->branch_id);
+                }
             });
         } elseif ($request->filled('branch')) {
-            $branchVal = $request->query('branch');
-            $query->where('branch_id', $branchVal);
+            $branchVal = (string) $request->query('branch');
+            $selectedBranch = $this->resolveBranchByOrderValue($branchVal);
+            if ($selectedBranch) {
+                $query->where(function ($q) use ($selectedBranch) {
+                    $q->where('branch_id', $selectedBranch->code)
+                        ->orWhere('branch_id', (string) $selectedBranch->id);
+                });
+            } else {
+                $query->where('branch_id', $branchVal);
+            }
         }
 
         if ($request->filled('status')) {
@@ -46,6 +60,7 @@ class OrderController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('transaction_code', 'like', $search)
                     ->orWhere('product_name', 'like', $search)
+                    ->orWhere('customer_name', 'like', $search)
                     ->orWhereHas('user', function ($uq) use ($search) {
                         $uq->where('name', 'like', $search)->orWhere('phone', 'like', $search);
                     });
@@ -61,18 +76,23 @@ class OrderController extends Controller
     public function invoice(Order $order)
     {
         $user = Auth::user();
+        $role = strtoupper((string) $user->role);
 
-        abort_unless($user->role !== 'PELANGGAN' || $order->user_id === $user->id, 403);
+        if ($role === 'PELANGGAN') {
+            abort_unless($order->user_id === $user->id, 403);
+        } elseif ($role === 'KARYAWAN') {
+            abort_unless($this->canManageOrder($user, $order), 403);
+        }
 
         $orders = $order->transaction_code
             ? Order::where('transaction_code', $order->transaction_code)
-                ->where('user_id', $order->user_id)
+                ->when($order->user_id, fn ($q) => $q->where('user_id', $order->user_id))
                 ->with('user')
                 ->orderBy('id')
                 ->get()
             : Order::whereKey($order->id)->with('user')->get();
 
-        $branch = Branch::where('code', $order->branch_id)->first() ?? config('branches.' . $order->branch_id);
+        $branch = $this->resolveBranchByOrderValue($order->branch_id) ?? config('branches.' . $order->branch_id);
 
         return view('orders.invoice', [
             'orders' => $orders,
@@ -249,6 +269,9 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order)
     {
+        $actor = Auth::user();
+        abort_unless($this->canManageOrder($actor, $order), 403, 'Anda hanya berhak memproses pesanan cabang Anda sendiri.');
+
         $request->validate([
             'status' => 'required|in:pending,selesai,batal',
         ]);
@@ -260,15 +283,13 @@ class OrderController extends Controller
             ? Order::where('transaction_code', $order->transaction_code)->get()
             : collect([$order]);
 
-        DB::transaction(function () use ($orders, $newStatus) {
-            $actor = Auth::user();
-
+        DB::transaction(function () use ($orders, $newStatus, $actor) {
             foreach ($orders as $item) {
                 // JIKA STATUS SELESAI DAN STOK BELUM DIPOTONG -> POTONG STOK CABANG & PRODUK
                 if ($newStatus === 'selesai' && ! $item->stock_deducted) {
-                    $branch = Branch::where('code', $item->branch_id)->orWhere('id', $item->branch_id)->first();
+                    $branch = $this->resolveBranchByOrderValue($item->branch_id);
                     if (! $branch) {
-                        $branch = Branch::first();
+                        $branch = $actor->branch ?? Branch::first();
                         if (! $branch) {
                             $branch = Branch::create([
                                 'code' => $item->branch_id ?: 'ciburaleng',
@@ -282,15 +303,21 @@ class OrderController extends Controller
                     }
                     $branchId = $branch->id;
 
-                    // 1. Kurangi BranchStock
-                    $branchStock = BranchStock::firstOrCreate(
-                        [
+                    // 1. Kurangi BranchStock (dengan row lock)
+                    $branchStock = BranchStock::where('branch_id', $branchId)
+                        ->where('product_type', $item->product_type)
+                        ->where('product_id', $item->product_id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $branchStock) {
+                        $branchStock = BranchStock::create([
                             'branch_id' => $branchId,
                             'product_type' => $item->product_type,
                             'product_id' => $item->product_id,
-                        ],
-                        ['stock' => 0]
-                    );
+                            'stock' => 0,
+                        ]);
+                    }
 
                     $stockBefore = $branchStock->stock;
                     $stockAfter = max(0, $stockBefore - $item->quantity);
@@ -331,7 +358,36 @@ class OrderController extends Controller
             }
         });
 
-        return redirect()->route('orders.index')->with('success', 'Status pesanan berhasil diperbarui menjadi ' . strtoupper($newStatus) . '.');
+        return $this->redirectAfterOrderAction(
+            $request,
+            'Status pesanan berhasil diperbarui menjadi ' . strtoupper($newStatus) . '.'
+        );
+    }
+
+    public function verifyPayment(Request $request, Order $order)
+    {
+        $actor = Auth::user();
+        abort_unless($this->canManageOrder($actor, $order), 403, 'Anda hanya berhak memverifikasi pembayaran cabang Anda sendiri.');
+
+        $request->validate([
+            'payment_action' => 'required|in:approve,reject',
+        ]);
+
+        $newPaymentStatus = $request->payment_action === 'approve' ? 'paid' : 'unpaid';
+
+        if ($order->transaction_code) {
+            Order::where('transaction_code', $order->transaction_code)->update([
+                'payment_status' => $newPaymentStatus,
+            ]);
+        } else {
+            $order->update(['payment_status' => $newPaymentStatus]);
+        }
+
+        $message = $newPaymentStatus === 'paid'
+            ? 'Pembayaran pesanan berhasil diverifikasi (LUNAS).'
+            : 'Bukti pembayaran ditolak, status dikembalikan menjadi BELUM BAYAR.';
+
+        return $this->redirectAfterOrderAction($request, $message);
     }
 
     public function cancel(Order $order)
@@ -388,6 +444,8 @@ class OrderController extends Controller
 
     public function update(Request $request, Order $order)
     {
+        abort_unless($this->canManageOrder(Auth::user(), $order), 403, 'Anda hanya berhak mengubah data pesanan cabang Anda sendiri.');
+
         $validated = $request->validate([
             'planned_visit_date' => 'nullable|date',
             'customer_address' => 'nullable|string|max:500',
@@ -415,13 +473,70 @@ class OrderController extends Controller
 
         if ($order->transaction_code) {
             Order::where('transaction_code', $order->transaction_code)
-                ->where('user_id', $order->user_id)
+                ->when($order->user_id, fn ($q) => $q->where('user_id', $order->user_id))
                 ->update($orderData);
         } else {
             $order->update($orderData);
         }
 
-        return redirect()->route('orders.index')->with('success', 'Data transaksi berhasil diperbarui.');
+        return $this->redirectAfterOrderAction($request, 'Data transaksi berhasil diperbarui.');
+    }
+
+    private function resolveBranchByOrderValue(?string $branchValue): ?Branch
+    {
+        if (! $branchValue) {
+            return null;
+        }
+
+        return Branch::query()
+            ->where('code', $branchValue)
+            ->when(ctype_digit($branchValue), fn ($q) => $q->orWhere('id', (int) $branchValue))
+            ->first();
+    }
+
+    private function canManageOrder(User $user, Order $order): bool
+    {
+        $role = strtoupper((string) $user->role);
+
+        if ($role === 'ADMIN') {
+            return true;
+        }
+
+        if ($role !== 'KARYAWAN') {
+            return false;
+        }
+
+        if (! $user->branch_id) {
+            return true;
+        }
+
+        $orderBranch = $this->resolveBranchByOrderValue($order->branch_id);
+
+        return $orderBranch !== null && (int) $orderBranch->id === (int) $user->branch_id;
+    }
+
+    private function redirectAfterOrderAction(Request $request, string $message, string $type = 'success')
+    {
+        $redirectTo = $request->input('redirect_to');
+        if (is_string($redirectTo) && $redirectTo !== '') {
+            if (str_starts_with($redirectTo, '/') && ! str_starts_with($redirectTo, '//')) {
+                return redirect($redirectTo)->with($type, $message);
+            }
+
+            $parsed = parse_url($redirectTo);
+            if (
+                is_array($parsed)
+                && ($parsed['host'] ?? null) === $request->getHost()
+                && isset($parsed['path'])
+                && str_starts_with($parsed['path'], '/')
+            ) {
+                $target = $parsed['path'] . (isset($parsed['query']) ? '?' . $parsed['query'] : '');
+
+                return redirect($target)->with($type, $message);
+            }
+        }
+
+        return redirect()->route('orders.index')->with($type, $message);
     }
 
     private function distanceInKilometers(float $latitudeFrom, float $longitudeFrom, float $latitudeTo, float $longitudeTo): float

@@ -27,7 +27,7 @@ class CashierController extends Controller
         $branches = Branch::orderBy('name')->get();
 
         // Karyawan terkunci pada cabangnya sendiri; Admin dapat beralih cabang
-        if ($user->role === 'KARYAWAN' && $user->branch_id) {
+        if (strtoupper((string) $user->role) === 'KARYAWAN' && $user->branch_id) {
             $activeBranchId = $user->branch_id;
         } else {
             $activeBranchId = (int) $request->query('branch_id', session('active_cashier_branch_id', $branches->first()?->id ?? 1));
@@ -121,11 +121,37 @@ class CashierController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'phone', 'email', 'address']);
 
+        // Antrean pesanan pelanggan berstatus pending untuk cabang aktif
+        $pendingOrdersRaw = $activeBranch
+            ? Order::with(['user', 'lens', 'frame', 'accessory'])
+                ->where('status', 'pending')
+                ->where(function ($q) use ($activeBranch) {
+                    $q->where('branch_id', $activeBranch->code)
+                        ->orWhere('branch_id', (string) $activeBranch->id);
+                })
+                ->latest()
+                ->get()
+            : collect();
+
+        $pendingOrderGroups = $pendingOrdersRaw
+            ->groupBy(fn ($o) => $o->transaction_code ?: 'order-' . $o->id)
+            ->map(function ($items) {
+                $first = $items->first();
+                return [
+                    'primary' => $first,
+                    'items' => $items,
+                    'total_price' => $items->sum('total_price'),
+                    'total_qty' => $items->sum('quantity'),
+                ];
+            })
+            ->values();
+
         return view('cashier.index', [
             'activeBranch' => $activeBranch,
             'branches' => $branches,
             'products' => $products,
             'registeredCustomers' => $registeredCustomers,
+            'pendingOrderGroups' => $pendingOrderGroups,
         ]);
     }
 

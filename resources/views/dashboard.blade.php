@@ -4,9 +4,22 @@
 
 @section('content')
 @php
-    $role = $role ?? (Auth::user()->role ?? 'PELANGGAN');
+    $role = strtoupper((string) ($role ?? (Auth::user()->role ?? 'PELANGGAN')));
     $nama = Auth::user()->name ?? 'Pengguna';
 @endphp
+
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
 <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-linear-to-r from-[#075766] to-[#087f8c] p-5 rounded-2xl text-white shadow-lg shadow-teal-900/10">
     <div>
@@ -113,11 +126,13 @@
                         <p class="text-xs text-slate-500 mt-1 line-clamp-1">{{ $b->address }}</p>
                         <p class="text-xs text-slate-400 mt-0.5"><i class="bi bi-telephone me-1"></i>{{ $b->phone }}</p>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                         <a href="{{ route('stocks.index', ['branch_id' => $b->id]) }}" class="text-xs font-bold text-teal-700 hover:underline">
-                            <i class="bi bi-boxes me-1"></i>Cek Stok Cabang
+                            <i class="bi bi-boxes me-1"></i>Stok Cabang
                         </a>
-                        <i class="bi bi-arrow-right text-slate-400 text-xs"></i>
+                        <a href="{{ route('orders.index', ['branch' => $b->code]) }}" class="text-xs font-bold text-slate-600 hover:text-teal-700 hover:underline">
+                            <i class="bi bi-receipt me-1"></i>Pesanan &rarr;
+                        </a>
                     </div>
                 </div>
             @endforeach
@@ -151,10 +166,113 @@
         </div>
     </div>
 
+    <!-- Pesanan Menunggu ACC (Semua Cabang) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                <i class="bi bi-hourglass-split text-amber-500"></i> Pesanan Menunggu ACC (Semua Cabang)
+                <span class="badge bg-warning text-dark">{{ ($adminPendingOrders ?? collect())->count() }}</span>
+            </h3>
+            <a href="{{ route('orders.index', ['status' => 'pending']) }}" class="text-xs font-bold text-teal-700 hover:text-teal-900">
+                Kelola Semua Pesanan &rarr;
+            </a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+                <thead class="text-xs text-slate-400 uppercase bg-slate-50">
+                    <tr>
+                        <th class="py-2.5 px-3">Transaksi & Cabang</th>
+                        <th class="py-2.5 px-3">Pelanggan</th>
+                        <th class="py-2.5 px-3">Produk</th>
+                        <th class="py-2.5 px-3">Total & Bayar</th>
+                        <th class="py-2.5 px-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($adminPendingOrders ?? [] as $order)
+                        <tr class="hover:bg-slate-50/50">
+                            <td class="py-2.5 px-3">
+                                <div class="font-mono text-xs font-bold text-slate-800">{{ $order->transaction_code ?? '#' . $order->id }}</div>
+                                <div class="text-[11px] text-teal-700 font-semibold"><i class="bi bi-geo-alt-fill me-1"></i>{{ $order->branch_name ?? ($order->branchRecord?->name ?? 'Pusat') }}</div>
+                            </td>
+                            <td class="py-2.5 px-3">
+                                <div class="font-semibold text-slate-800">{{ $order->customer_name ?: ($order->user->name ?? 'Tamu') }}</div>
+                                <div class="text-[11px] text-slate-400">{{ $order->customer_phone ?: ($order->user->phone ?? '-') }}</div>
+                            </td>
+                            <td class="py-2.5 px-3">
+                                <div class="line-clamp-1 font-medium text-slate-800">
+                                    {{ $order->product_name ?: ($order->frame->name ?? ($order->lens->name ?? ($order->accessory->name ?? 'Produk'))) }}
+                                </div>
+                                <div class="text-[11px] text-slate-400">{{ $order->quantity }} pcs &middot; {{ $order->created_at->format('d M Y H:i') }}</div>
+                            </td>
+                            <td class="py-2.5 px-3">
+                                <div class="font-bold text-teal-800">Rp {{ number_format($order->total_price, 0, ',', '.') }}</div>
+                                @if($order->payment_status === 'paid')
+                                    <span class="badge bg-success" style="font-size: 10px;">Lunas</span>
+                                @elseif($order->payment_status === 'pending')
+                                    <span class="badge bg-warning text-dark" style="font-size: 10px;">Verifikasi QRIS</span>
+                                @else
+                                    <span class="badge bg-secondary" style="font-size: 10px;">{{ $order->payment_method === 'qris' ? 'QRIS Belum Bayar' : 'Bayar di Toko' }}</span>
+                                @endif
+                            </td>
+                            <td class="py-2.5 px-3 text-center">
+                                <div class="d-flex flex-wrap justify-content-center gap-1">
+                                    <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                        data-confirm-title="ACC &amp; Selesaikan Pesanan?"
+                                        data-confirm-text="Pembayaran akan ditandai Lunas dan stok cabang akan terpotong."
+                                        data-confirm-icon="question"
+                                        data-confirm-button="Ya, ACC &amp; Selesaikan"
+                                        data-confirm-color="#167b68">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="selesai">
+                                        <input type="hidden" name="redirect_to" value="/dashboard">
+                                        <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                            <i class="bi bi-check-circle me-1"></i>ACC
+                                        </button>
+                                    </form>
+                                    @if($order->payment_status === 'pending')
+                                        <form action="{{ route('orders.verifyPayment', $order) }}" method="POST" class="d-inline-block">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="payment_action" value="approve">
+                                            <input type="hidden" name="redirect_to" value="/dashboard">
+                                            <button type="submit" class="btn btn-info text-dark btn-sm fw-bold">Verifikasi</button>
+                                        </form>
+                                    @endif
+                                    <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                        data-confirm-title="Batalkan Pesanan?"
+                                        data-confirm-text="Pesanan akan dibatalkan dan stok cabang tetap aman."
+                                        data-confirm-icon="warning"
+                                        data-confirm-button="Ya, Batalkan"
+                                        data-confirm-color="#dc2626">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="batal">
+                                        <input type="hidden" name="redirect_to" value="/dashboard">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Batal</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="py-6 text-center text-slate-400">
+                                Tidak ada pesanan pending saat ini.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 lg:col-span-1">
             <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="bi bi-lightning-charge text-amber-500"></i> Aksi Cepat</h3>
             <div class="space-y-3">
+                <a href="{{ route('orders.index') }}" class="w-full flex items-center justify-between p-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 transition text-sm font-semibold"><span class="flex items-center gap-3"><i class="bi bi-receipt"></i> Kelola Pesanan &amp; ACC</span><i class="bi bi-chevron-right text-xs"></i></a>
+                <a href="{{ route('cashier.index', ['tab' => 'pesanan']) }}" class="w-full flex items-center justify-between p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 transition text-sm font-semibold"><span class="flex items-center gap-3"><i class="bi bi-shop-window"></i> Kasir &amp; Antrean Online</span><i class="bi bi-chevron-right text-xs"></i></a>
                 <a href="/lenses" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-circle-square"></i> Kelola Lensa</span><i class="bi bi-chevron-right text-xs"></i></a>
                 <a href="/frames" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-eyeglasses"></i> Kelola Frame</span><i class="bi bi-chevron-right text-xs"></i></a>
                 <a href="/users" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition text-sm font-medium"><span class="flex items-center gap-3"><i class="bi bi-people"></i> Kelola User</span><i class="bi bi-chevron-right text-xs"></i></a>
@@ -300,22 +418,23 @@
                             <th class="py-2.5 px-3">Item Produk</th>
                             <th class="py-2.5 px-3">Total</th>
                             <th class="py-2.5 px-3">Status</th>
+                            <th class="py-2.5 px-3 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($employeeBranchRecentOrders as $order)
                             <tr class="hover:bg-slate-50/50">
                                 <td class="py-2.5 px-3 font-semibold text-slate-800">
-                                    #{{ $order->id }}
+                                    <div class="font-mono text-xs">{{ $order->transaction_code ?? '#' . $order->id }}</div>
                                     <div class="text-[11px] text-slate-400">{{ $order->created_at->format('d M Y') }}</div>
                                 </td>
                                 <td class="py-2.5 px-3">
-                                    <div class="font-semibold text-slate-800">{{ $order->user->name ?? 'Tamu' }}</div>
-                                    <div class="text-[11px] text-slate-400">{{ $order->user->phone ?? '-' }}</div>
+                                    <div class="font-semibold text-slate-800">{{ $order->customer_name ?: ($order->user->name ?? 'Tamu') }}</div>
+                                    <div class="text-[11px] text-slate-400">{{ $order->customer_phone ?: ($order->user->phone ?? '-') }}</div>
                                 </td>
                                 <td class="py-2.5 px-3">
                                     <div class="line-clamp-1">
-                                        {{ $order->frame->name ?? ($order->lens->name ?? ($order->accessory->name ?? 'Produk')) }}
+                                        {{ $order->product_name ?: ($order->frame->name ?? ($order->lens->name ?? ($order->accessory->name ?? 'Produk'))) }}
                                     </div>
                                     <div class="text-[11px] text-slate-400">{{ $order->quantity }} pcs</div>
                                 </td>
@@ -331,10 +450,44 @@
                                         <span class="badge bg-rose-100 text-rose-800 border border-rose-200">Batal</span>
                                     @endif
                                 </td>
+                                <td class="py-2.5 px-3 text-center">
+                                    @if($order->status === 'pending')
+                                        <div class="d-flex flex-wrap justify-content-center gap-1">
+                                            <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                                data-confirm-title="ACC &amp; Selesaikan Pesanan?"
+                                                data-confirm-text="Pembayaran akan ditandai Lunas dan stok cabang akan terpotong."
+                                                data-confirm-icon="question"
+                                                data-confirm-button="Ya, ACC &amp; Selesaikan"
+                                                data-confirm-color="#167b68">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="selesai">
+                                                <input type="hidden" name="redirect_to" value="/dashboard">
+                                                <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                                    <i class="bi bi-check-circle me-1"></i>ACC
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                                data-confirm-title="Batalkan Pesanan?"
+                                                data-confirm-text="Pesanan akan dibatalkan dan stok cabang tetap aman."
+                                                data-confirm-icon="warning"
+                                                data-confirm-button="Ya, Batalkan"
+                                                data-confirm-color="#dc2626">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="batal">
+                                                <input type="hidden" name="redirect_to" value="/dashboard">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Batal</button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary btn-sm">Detail</a>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-6 text-center text-slate-400">
+                                <td colspan="6" class="py-6 text-center text-slate-400">
                                     Belum ada pesanan untuk cabang ini.
                                 </td>
                             </tr>

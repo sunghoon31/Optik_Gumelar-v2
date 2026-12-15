@@ -84,6 +84,153 @@
         </main>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const hasSwal = typeof window.Swal !== 'undefined';
+
+            @if (session('success'))
+                if (hasSwal) {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: @json(session('success')),
+                        showConfirmButton: false,
+                        timer: 4200,
+                        timerProgressBar: true,
+                        background: '#ffffff',
+                        color: '#14352f',
+                        iconColor: '#167b68',
+                        customClass: { popup: 'rounded-4 shadow-lg border border-success-subtle' },
+                        didOpen: (toast) => {
+                            toast.onmouseenter = Swal.stopTimer;
+                            toast.onmouseleave = Swal.resumeTimer;
+                        }
+                    });
+                }
+            @endif
+
+            @if (session('error'))
+                if (hasSwal) {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'error',
+                        title: @json(session('error')),
+                        showConfirmButton: false,
+                        timer: 5000,
+                        timerProgressBar: true,
+                        background: '#ffffff',
+                        color: '#7f1d1d',
+                        customClass: { popup: 'rounded-4 shadow-lg border border-danger-subtle' },
+                        didOpen: (toast) => {
+                            toast.onmouseenter = Swal.stopTimer;
+                            toast.onmouseleave = Swal.resumeTimer;
+                        }
+                    });
+                }
+            @endif
+
+            document.addEventListener('submit', function (event) {
+                const form = event.target.closest('form.js-swal-confirm');
+                if (!form || form.dataset.swalConfirmed === 'true') {
+                    return;
+                }
+
+                event.preventDefault();
+
+                const title = form.dataset.confirmTitle || 'Konfirmasi Tindakan';
+                const text = form.dataset.confirmText || 'Apakah Anda yakin ingin melanjutkan?';
+                const icon = form.dataset.confirmIcon || 'question';
+                const confirmText = form.dataset.confirmButton || 'Ya, Lanjutkan';
+                const confirmColor = form.dataset.confirmColor || '#167b68';
+
+                if (!hasSwal) {
+                    if (window.confirm(text)) {
+                        form.dataset.swalConfirmed = 'true';
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                    return;
+                }
+
+                Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: icon,
+                    showCancelButton: true,
+                    confirmButtonColor: confirmColor,
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: confirmText,
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    focusCancel: icon === 'warning',
+                    customClass: {
+                        popup: 'rounded-4 shadow-lg',
+                        confirmButton: 'px-4 py-2 fw-bold rounded-3',
+                        cancelButton: 'px-4 py-2 fw-semibold rounded-3'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.dataset.swalConfirmed = 'true';
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
+            });
+
+            document.addEventListener('change', function (event) {
+                const select = event.target.closest('select.js-swal-status-select');
+                if (!select) {
+                    return;
+                }
+
+                const form = select.closest('form');
+                const previousValue = select.dataset.currentStatus || 'pending';
+                const selectedValue = select.value;
+
+                if (!form || selectedValue === previousValue) {
+                    return;
+                }
+
+                const statusLabel = selectedValue.toUpperCase();
+                const isComplete = selectedValue === 'selesai';
+                const text = isComplete
+                    ? 'Status pesanan akan diubah menjadi SELESAI (Lunas) dan stok cabang akan terpotong.'
+                    : `Ubah status pesanan menjadi ${statusLabel}?`;
+
+                if (!hasSwal) {
+                    if (window.confirm(text)) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    } else {
+                        select.value = previousValue;
+                    }
+                    return;
+                }
+
+                Swal.fire({
+                    title: `Ubah Status ke ${statusLabel}?`,
+                    text: text,
+                    icon: isComplete ? 'question' : 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: isComplete ? '#167b68' : '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: `Ya, Ubah ke ${statusLabel}`,
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'rounded-4 shadow-lg',
+                        confirmButton: 'px-4 py-2 fw-bold rounded-3',
+                        cancelButton: 'px-4 py-2 fw-semibold rounded-3'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        HTMLFormElement.prototype.submit.call(form);
+                    } else {
+                        select.value = previousValue;
+                    }
+                });
+            });
+        });
+    </script>
     @stack('scripts')
 
 </body>

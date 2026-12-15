@@ -3,6 +3,9 @@
 @section('title', 'Data Pesanan & Transaksi')
 
 @section('content')
+@php
+    $userRole = strtoupper((string) (Auth::user()->role ?? 'PELANGGAN'));
+@endphp
 <div class="container-fluid px-2 px-md-4 safe-floating-cart-padding">
     <div class="row justify-content-center">
         <div class="col-lg-12">
@@ -10,19 +13,19 @@
                 <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
                     <div>
                         <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2"></i>Data Pesanan & Transaksi</h5>
-                        @if(Auth::user()->role === 'KARYAWAN')
+                        @if($userRole === 'KARYAWAN')
                             <small class="badge bg-light text-primary mt-1">
                                 <i class="bi bi-geo-alt-fill me-1"></i>Cabang Bertugas: {{ Auth::user()->branch?->name ?? 'Semua Cabang' }}
                             </small>
                         @endif
                     </div>
                     <div class="d-flex gap-2">
-                        @if(in_array(Auth::user()->role, ['ADMIN', 'KARYAWAN']))
+                        @if(in_array($userRole, ['ADMIN', 'KARYAWAN'], true))
                             <a href="{{ route('cashier.index') }}" class="btn btn-warning text-dark btn-sm fw-bold px-3 shadow-sm rounded-pill">
-                                <i class="bi bi-shop-window me-1"></i> Layani Pembelian (Kasir Offline)
+                                <i class="bi bi-shop-window me-1"></i> Layani Pembelian (Kasir)
                             </a>
                         @endif
-                        @if(Auth::user()->role === 'PELANGGAN')
+                        @if($userRole === 'PELANGGAN')
                             <a href="{{ route('products.index') }}" class="btn btn-light btn-sm text-teal-700 fw-bold px-3 shadow-sm rounded-pill">
                                 <i class="bi bi-bag-plus me-1"></i> Belanja Produk
                             </a>
@@ -40,6 +43,16 @@
                     @if (session('error'))
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
                             <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif
@@ -62,7 +75,7 @@
                             </select>
                         </div>
 
-                        @if(Auth::user()->role === 'ADMIN' && isset($branches))
+                        @if($userRole === 'ADMIN' && isset($branches))
                             <div class="col-md-3">
                                 <select name="branch" class="form-select">
                                     <option value="">-- Semua Cabang --</option>
@@ -91,15 +104,14 @@
                                 <tr>
                                     <th>#</th>
                                     <th>Transaksi</th>
-                                    @if(Auth::user()->role !== 'PELANGGAN')
+                                    @if($userRole !== 'PELANGGAN')
                                         <th>Pelanggan</th>
                                     @endif
                                     <th>Produk & Cabang</th>
-                                    <th>Total Tagihan</th>
-                                    <th>Jadwal Kunjungan</th>
-                                    <th>Pembayaran</th>
-                                    <th>Status Pesanan</th>
-                                    <th class="text-center">Aksi</th>
+                                    <th>Total</th>
+                                    <th>Jadwal & Pembayaran</th>
+                                    <th>Status</th>
+                                    <th class="text-center" style="min-width: 190px;">Aksi / Tindak Lanjut</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -121,7 +133,7 @@
                                             </div>
                                         </td>
 
-                                        @if(Auth::user()->role !== 'PELANGGAN')
+                                        @if($userRole !== 'PELANGGAN')
                                             <td>
                                                 <span class="fw-semibold text-dark d-block">{{ $order->customer_name ?: ($order->user->name ?? 'Pelanggan Langsung') }}</span>
                                                 <small class="text-muted d-block"><i class="bi bi-telephone me-1"></i>{{ $order->customer_phone ?? ($order->user?->phone ?? '-') }}</small>
@@ -149,29 +161,29 @@
                                             </div>
                                         </td>
 
-                                        <td>
+                                        <td class="text-nowrap">
                                             <span class="fw-bold text-dark">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
                                         </td>
 
                                         <td>
-                                            <div class="small">
+                                            <div class="small mb-1">
                                                 <span class="fw-semibold text-dark d-block"><i class="bi bi-calendar3 me-1"></i>{{ $order->planned_visit_day ? $order->planned_visit_day . ', ' : '' }}{{ $order->planned_visit_date ? \Illuminate\Support\Carbon::parse($order->planned_visit_date)->format('d/m/Y') : '-' }}</span>
-                                                <span class="text-muted"><i class="bi bi-clock me-1"></i>{{ $order->planned_visit_time ? substr($order->planned_visit_time, 0, 5) . ' WIB' : '-' }}</span>
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            <!-- Metode Pembayaran -->
-                                            <div class="mb-1">
-                                                @if($order->payment_method === 'qris')
-                                                    <span class="badge bg-info text-dark"><i class="bi bi-qr-code me-1"></i>QRIS</span>
-                                                @else
-                                                    <span class="badge bg-secondary"><i class="bi bi-shop me-1"></i>Bayar di Toko</span>
+                                                @if($order->planned_visit_time)
+                                                    <span class="text-muted"><i class="bi bi-clock me-1"></i>{{ substr($order->planned_visit_time, 0, 5) }} WIB</span>
                                                 @endif
                                             </div>
 
-                                            <!-- Status Bayar -->
-                                            <div>
+                                            <div class="d-flex flex-wrap gap-1 align-items-center">
+                                                @if($order->payment_method === 'qris')
+                                                    <span class="badge bg-info text-dark"><i class="bi bi-qr-code me-1"></i>QRIS</span>
+                                                @elseif($order->payment_method === 'tunai')
+                                                    <span class="badge bg-secondary"><i class="bi bi-cash me-1"></i>Tunai</span>
+                                                @elseif($order->payment_method === 'transfer')
+                                                    <span class="badge bg-secondary"><i class="bi bi-bank me-1"></i>Transfer</span>
+                                                @else
+                                                    <span class="badge bg-secondary"><i class="bi bi-shop me-1"></i>Bayar di Toko</span>
+                                                @endif
+
                                                 @if($order->payment_status === 'paid' || $order->status === 'selesai')
                                                     <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Lunas</span>
                                                 @elseif($order->payment_status === 'pending')
@@ -181,10 +193,9 @@
                                                 @endif
                                             </div>
 
-                                            <!-- Bukti Transfer jika ada -->
                                             @if($order->payment_receipt)
                                                 <div class="mt-1">
-                                                    <a href="{{ asset('storage/' . $order->payment_receipt) }}" target="_blank" class="small text-primary text-decoration-none">
+                                                    <a href="{{ asset('storage/' . $order->payment_receipt) }}" target="_blank" class="small text-primary text-decoration-none fw-semibold">
                                                         <i class="bi bi-image me-1"></i>Lihat Bukti
                                                     </a>
                                                 </div>
@@ -197,35 +208,39 @@
                                             </span>
                                         </td>
 
-                                        <td class="text-center text-nowrap">
-                                            @if(Auth::user()->role === 'PELANGGAN')
+                                        <td class="text-center">
+                                            @if($userRole === 'PELANGGAN')
                                                 <!-- Aksi untuk Pelanggan -->
                                                 @if($order->status === 'pending')
-                                                    <!-- Tombol Bayar / Ubah Pembayaran -->
-                                                    <button type="button" class="btn btn-sm btn-teal text-white fw-bold px-3 me-1 mb-1 shadow-sm" 
-                                                        data-bs-toggle="modal" 
-                                                        data-bs-target="#payOrderModal"
-                                                        data-order-id="{{ $order->id }}"
-                                                        data-total="{{ number_format($order->total_price, 0, ',', '.') }}"
-                                                        data-method="{{ $order->payment_method }}"
-                                                        data-receipt="{{ $order->payment_receipt ? asset('storage/' . $order->payment_receipt) : '' }}">
-                                                        <i class="bi bi-credit-card me-1"></i>Bayar
-                                                    </button>
-
-                                                    <!-- Tombol Batalkan Pesanan -->
-                                                    <form action="{{ route('orders.cancel', $order) }}" method="POST" class="d-inline-block" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-3 mb-1">
-                                                            <i class="bi bi-x-circle me-1"></i>Batal
+                                                    <div class="d-flex flex-wrap justify-content-center gap-1">
+                                                        <button type="button" class="btn btn-sm btn-teal text-white fw-bold px-3 shadow-sm" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#payOrderModal"
+                                                            data-order-id="{{ $order->id }}"
+                                                            data-total="{{ number_format($order->total_price, 0, ',', '.') }}"
+                                                            data-method="{{ $order->payment_method }}"
+                                                            data-receipt="{{ $order->payment_receipt ? asset('storage/' . $order->payment_receipt) : '' }}">
+                                                            <i class="bi bi-credit-card me-1"></i>Bayar
                                                         </button>
-                                                    </form>
+
+                                                        <form action="{{ route('orders.cancel', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                                            data-confirm-title="Batalkan Pesanan?"
+                                                            data-confirm-text="Apakah Anda yakin ingin membatalkan pesanan ini?"
+                                                            data-confirm-icon="warning"
+                                                            data-confirm-button="Ya, Batalkan"
+                                                            data-confirm-color="#dc2626">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-3">
+                                                                <i class="bi bi-x-circle me-1"></i>Batal
+                                                            </button>
+                                                        </form>
+                                                    </div>
                                                 @else
                                                     <span class="text-muted small">-</span>
                                                 @endif
                                             @else
-                                                <!-- Aksi untuk Admin & Karyawan -->
-                                                <!-- Tombol Kirim WhatsApp ke Pelanggan -->
+                                                <!-- Aksi untuk Admin & Karyawan Cabang -->
                                                 @php
                                                     $rawPhone = $order->customer_phone ?? ($order->user?->phone ?? '');
                                                     $cleanPhone = preg_replace('/[^0-9]/', '', $rawPhone);
@@ -234,50 +249,94 @@
                                                     }
                                                     $productLabel = $order->product_name ?: ($order->lens?->name ?? ($order->frame?->name ?? 'Produk'));
                                                     $visitSchedule = ($order->planned_visit_day ? $order->planned_visit_day . ', ' : '') . ($order->planned_visit_date ? \Illuminate\Support\Carbon::parse($order->planned_visit_date)->format('d-m-Y') : '-') . ($order->planned_visit_time ? ' jam ' . substr($order->planned_visit_time, 0, 5) . ' WIB' : '');
-                                                    $waText = urlencode("Halo kak " . ($order->user->name ?? 'Pelanggan') . ",\n\nKami dari *Optik Gumelar (" . ($order->branch_name ?? 'Pusat') . ")*.\nKami mengonfirmasi pesanan kacamata/lensa Anda:\n- *Kode Pesanan:* " . ($order->transaction_code ?? '#' . $order->id) . "\n- *Produk:* " . $productLabel . " (" . $order->quantity . " pcs)\n- *Jadwal Kedatangan:* " . $visitSchedule . "\n- *Metode Pembayaran:* " . strtoupper($order->payment_method) . " (Rp " . number_format($order->total_price, 0, ',', '.') . ")\n\nSilakan datang sesuai jadwal untuk fitting dan pemeriksaan mata. Jika ada pertanyaan, balas pesan ini ya kak. Terima kasih! 🙏");
+                                                    $waText = urlencode("Halo kak " . ($order->customer_name ?: ($order->user->name ?? 'Pelanggan')) . ",\n\nKami dari *Optik Gumelar (" . ($order->branch_name ?? 'Pusat') . ")*.\nKami mengonfirmasi pesanan kacamata/lensa Anda:\n- *Kode Pesanan:* " . ($order->transaction_code ?? '#' . $order->id) . "\n- *Produk:* " . $productLabel . " (" . $order->quantity . " pcs)\n- *Jadwal Kedatangan:* " . $visitSchedule . "\n- *Metode Pembayaran:* " . strtoupper($order->payment_method) . " (Rp " . number_format($order->total_price, 0, ',', '.') . ")\n\nSilakan datang sesuai jadwal untuk fitting dan pemeriksaan mata. Jika ada pertanyaan, balas pesan ini ya kak. Terima kasih! 🙏");
                                                 @endphp
 
-                                                @if(!empty($cleanPhone))
-                                                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm mb-1 me-1" title="Kirim Konfirmasi WhatsApp">
-                                                        <i class="bi bi-whatsapp"></i> WA
-                                                    </a>
-                                                @endif
+                                                <div class="d-flex flex-wrap justify-content-center gap-1">
+                                                    @if($order->status === 'pending')
+                                                        <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                                            data-confirm-title="ACC &amp; Selesaikan Pesanan?"
+                                                            data-confirm-text="Pembayaran akan ditandai Lunas dan stok cabang akan otomatis terpotong."
+                                                            data-confirm-icon="question"
+                                                            data-confirm-button="Ya, ACC &amp; Selesaikan"
+                                                            data-confirm-color="#167b68">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="selesai">
+                                                            <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                                                <i class="bi bi-check-circle me-1"></i>ACC / Selesai
+                                                            </button>
+                                                        </form>
 
-                                                <button type="button" class="btn btn-outline-primary btn-sm mb-1 me-1"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#editOrderModal"
-                                                    data-order-id="{{ $order->id }}"
-                                                    data-planned-visit-date="{{ $order->planned_visit_date ? \Illuminate\Support\Carbon::parse($order->planned_visit_date)->format('Y-m-d') : '' }}"
-                                                    data-customer-address="{{ $order->customer_address ?? $order->user?->address }}"
-                                                    data-customer-phone="{{ $order->customer_phone ?? $order->user?->phone }}"
-                                                    data-od-sph="{{ data_get($order->prescription, 'od.sph') }}"
-                                                    data-od-cyl="{{ data_get($order->prescription, 'od.cyl') }}"
-                                                    data-od-ax="{{ data_get($order->prescription, 'od.ax') }}"
-                                                    data-od-pd="{{ data_get($order->prescription, 'od.pd') }}"
-                                                    data-os-sph="{{ data_get($order->prescription, 'os.sph') }}"
-                                                    data-os-cyl="{{ data_get($order->prescription, 'os.cyl') }}"
-                                                    data-os-ax="{{ data_get($order->prescription, 'os.ax') }}"
-                                                    data-os-pd="{{ data_get($order->prescription, 'os.pd') }}"
-                                                    data-prescription-add="{{ data_get($order->prescription, 'add') }}">
-                                                    <i class="bi bi-pencil-square me-1"></i>Resep
-                                                </button>
+                                                        @if($order->payment_status === 'pending')
+                                                            <form action="{{ route('orders.verifyPayment', $order) }}" method="POST" class="d-inline-block">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <input type="hidden" name="payment_action" value="approve">
+                                                                <button type="submit" class="btn btn-info text-dark btn-sm fw-bold" title="Verifikasi Bukti Bayar QRIS">
+                                                                    <i class="bi bi-patch-check me-1"></i>Verifikasi Bayar
+                                                                </button>
+                                                            </form>
+                                                        @endif
 
-                                                <!-- Form Ubah Status (ACC Pesanan) -->
-                                                <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <select name="status" class="form-select form-select-sm d-inline-block w-auto" onchange="if(confirm('Ubah status pesanan ini? Stok akan terpotong jika diubah menjadi SELESAI.')) { this.form.submit(); } else { this.value='{{ $order->status }}'; }">
-                                                        <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                                        <option value="selesai" {{ $order->status === 'selesai' ? 'selected' : '' }}>Selesai (ACC)</option>
-                                                        <option value="batal" {{ $order->status === 'batal' ? 'selected' : '' }}>Batal</option>
-                                                    </select>
-                                                </form>
+                                                        <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                                            data-confirm-title="Batalkan Pesanan?"
+                                                            data-confirm-text="Pesanan akan ditandai Batal dan stok cabang tidak akan dipotong."
+                                                            data-confirm-icon="warning"
+                                                            data-confirm-button="Ya, Batalkan"
+                                                            data-confirm-color="#dc2626">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="batal">
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold">
+                                                                <i class="bi bi-x-circle me-1"></i>Batal
+                                                            </button>
+                                                        </form>
+                                                    @endif
+
+                                                    @if(!empty($cleanPhone))
+                                                        <a href="https://wa.me/{{ $cleanPhone }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm" title="Kirim Konfirmasi WhatsApp">
+                                                            <i class="bi bi-whatsapp"></i> WA
+                                                        </a>
+                                                    @endif
+
+                                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editOrderModal"
+                                                        data-order-id="{{ $order->id }}"
+                                                        data-planned-visit-date="{{ $order->planned_visit_date ? \Illuminate\Support\Carbon::parse($order->planned_visit_date)->format('Y-m-d') : '' }}"
+                                                        data-customer-address="{{ $order->customer_address ?? $order->user?->address }}"
+                                                        data-customer-phone="{{ $order->customer_phone ?? $order->user?->phone }}"
+                                                        data-od-sph="{{ data_get($order->prescription, 'od.sph') }}"
+                                                        data-od-cyl="{{ data_get($order->prescription, 'od.cyl') }}"
+                                                        data-od-ax="{{ data_get($order->prescription, 'od.ax') }}"
+                                                        data-od-pd="{{ data_get($order->prescription, 'od.pd') }}"
+                                                        data-os-sph="{{ data_get($order->prescription, 'os.sph') }}"
+                                                        data-os-cyl="{{ data_get($order->prescription, 'os.cyl') }}"
+                                                        data-os-ax="{{ data_get($order->prescription, 'os.ax') }}"
+                                                        data-os-pd="{{ data_get($order->prescription, 'os.pd') }}"
+                                                        data-prescription-add="{{ data_get($order->prescription, 'add') }}">
+                                                        <i class="bi bi-pencil-square me-1"></i>Resep
+                                                    </button>
+
+                                                    @if($order->status !== 'pending')
+                                                        <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <select name="status" aria-label="Ubah Status Pesanan" class="form-select form-select-sm d-inline-block w-auto js-swal-status-select" data-current-status="{{ $order->status }}">
+                                                                <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
+                                                                <option value="selesai" {{ $order->status === 'selesai' ? 'selected' : '' }}>Selesai (ACC)</option>
+                                                                <option value="batal" {{ $order->status === 'batal' ? 'selected' : '' }}>Batal</option>
+                                                            </select>
+                                                        </form>
+                                                    @endif
+                                                </div>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="{{ Auth::user()->role === 'PELANGGAN' ? 8 : 9 }}" class="text-center py-5 text-muted">
+                                        <td colspan="{{ $userRole === 'PELANGGAN' ? 7 : 8 }}" class="text-center py-5 text-muted">
                                             <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
                                             Belum ada data pesanan yang tercatat.
                                         </td>
@@ -293,7 +352,7 @@
 </div>
 
 <!-- Modal Bayar / Ubah Pembayaran untuk Pelanggan -->
-@if(Auth::user()->role === 'PELANGGAN')
+@if($userRole === 'PELANGGAN')
 <div class="modal fade" id="payOrderModal" tabindex="-1" aria-labelledby="payOrderModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content border-0 shadow" id="payOrderForm" method="POST" enctype="multipart/form-data" action="#">
@@ -353,7 +412,7 @@
 @endif
 
 <!-- Modal Edit Resep untuk Admin & Karyawan -->
-@if(in_array(Auth::user()->role, ['ADMIN', 'KARYAWAN'], true))
+@if(in_array($userRole, ['ADMIN', 'KARYAWAN'], true))
 <div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <form class="modal-content border-0 shadow" id="editOrderForm" method="POST"

@@ -129,6 +129,17 @@
         box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.08);
         border-color: #0f766e;
     }
+
+    #cashierModeTabs .nav-link.active {
+        background-color: #0f766e !important;
+        color: #ffffff !important;
+        border: 1.5px solid #0f766e !important;
+    }
+    #cashierModeTabs .nav-link:not(.active) {
+        background-color: #f8fafc !important;
+        color: #1e293b !important;
+        border: 1.5px solid #cbd5e1 !important;
+    }
 </style>
 
 <div class="container-fluid px-2 px-md-3">
@@ -148,8 +159,11 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            @if(Auth::user()->role === 'ADMIN')
+            @if(strtoupper((string) Auth::user()->role) === 'ADMIN')
                 <form action="{{ route('cashier.index') }}" method="GET" class="d-flex align-items-center gap-2 m-0 bg-light p-2 rounded-3 border">
+                    @if(request('tab'))
+                        <input type="hidden" name="tab" value="{{ request('tab') }}">
+                    @endif
                     <label class="small fw-bold text-muted text-nowrap mb-0"><i class="bi bi-shop me-1"></i>Ganti Cabang Kasir:</label>
                     <select name="branch_id" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
                         @foreach($branches as $b)
@@ -161,7 +175,7 @@
                 </form>
             @endif
             <a href="{{ route('orders.index') }}" class="btn btn-outline-dark btn-sm fw-semibold">
-                <i class="bi bi-arrow-left me-1"></i> Riwayat Transaksi
+                <i class="bi bi-receipt me-1"></i> Semua Transaksi
             </a>
         </div>
     </div>
@@ -180,6 +194,45 @@
         </div>
     @endif
 
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    @php
+        $pendingCount = ($pendingOrderGroups ?? collect())->count();
+        $activeTab = request('tab', $pendingCount > 0 && request()->has('tab') ? request('tab') : 'pos');
+        if (request('tab') === 'pesanan') {
+            $activeTab = 'pesanan';
+        }
+    @endphp
+
+    <!-- Navigasi Mode Kasir: POS Walk-in vs Antrean Pesanan Online -->
+    <ul class="nav nav-pills gap-2 mb-4" id="cashierModeTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold px-4 rounded-pill {{ $activeTab !== 'pesanan' ? 'active btn-teal text-white' : 'bg-light text-dark border' }}"
+                id="tab-pos-btn" data-bs-toggle="tab" data-bs-target="#tab-pos-pane" type="button" role="tab">
+                <i class="bi bi-cart-plus me-1"></i> Kasir Pembelian Baru (Walk-in)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold px-4 rounded-pill d-flex align-items-center gap-2 {{ $activeTab === 'pesanan' ? 'active btn-teal text-white' : 'bg-light text-dark border' }}"
+                id="tab-pesanan-btn" data-bs-toggle="tab" data-bs-target="#tab-pesanan-pane" type="button" role="tab">
+                <i class="bi bi-hourglass-split"></i>
+                <span>Pesanan Pelanggan Menunggu ACC</span>
+                <span class="badge rounded-pill {{ $pendingCount > 0 ? 'bg-warning text-dark' : 'bg-secondary' }}">{{ $pendingCount }}</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="cashierModeTabsContent">
+        <div class="tab-pane fade {{ $activeTab !== 'pesanan' ? 'show active' : '' }}" id="tab-pos-pane" role="tabpanel">
     <div class="row g-4">
         <!-- ==================== KOLOM KIRI: KATALOG & PEMILIH PRODUK ==================== -->
         <div class="col-lg-7">
@@ -450,6 +503,243 @@
             </form>
         </div>
     </div>
+        </div>
+
+        <!-- TAB 2: ANTREAN PESANAN PELANGGAN MENUNGGU ACC -->
+        <div class="tab-pane fade {{ $activeTab === 'pesanan' ? 'show active' : '' }}" id="tab-pesanan-pane" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-teal-800 text-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h6 class="mb-0 fw-bold text-white"><i class="bi bi-bag-check me-2"></i>Pesanan Pelanggan Menunggu Tindak Lanjut — {{ $activeBranch->name }}</h6>
+                        <small class="text-white-50">Verifikasi pembayaran, lengkapi resep mata, lalu klik ACC & Selesaikan saat pelanggan datang atau transaksi siap.</small>
+                    </div>
+                    <a href="{{ route('orders.index', ['status' => 'pending']) }}" class="btn btn-sm btn-light fw-semibold">
+                        <i class="bi bi-list-ul me-1"></i> Buka Halaman Transaksi
+                    </a>
+                </div>
+                <div class="card-body p-3 p-md-4">
+                    @forelse($pendingOrderGroups ?? [] as $group)
+                        @php
+                            $order = $group['primary'];
+                            $items = $group['items'];
+                            $customerName = $order->customer_name ?: ($order->user->name ?? 'Pelanggan');
+                            $customerPhone = $order->customer_phone ?: ($order->user?->phone ?? '');
+                            $cleanPhone = preg_replace('/[^0-9]/', '', $customerPhone);
+                            if (str_starts_with($cleanPhone, '0')) {
+                                $cleanPhone = '62' . substr($cleanPhone, 1);
+                            }
+                            $productSummary = $items->map(fn ($i) => ($i->product_name ?: $i->frame?->name ?: $i->lens?->name ?: $i->accessory?->name ?: 'Produk') . ' x' . $i->quantity)->implode(', ');
+                            $visitSchedule = ($order->planned_visit_day ? $order->planned_visit_day . ', ' : '') . ($order->planned_visit_date ? \Illuminate\Support\Carbon::parse($order->planned_visit_date)->format('d-m-Y') : '-') . ($order->planned_visit_time ? ' jam ' . substr($order->planned_visit_time, 0, 5) . ' WIB' : '');
+                            $waText = urlencode("Halo kak {$customerName},\n\nKami dari *Optik Gumelar ({$activeBranch->name})*.\nPesanan Anda (" . ($order->transaction_code ?? '#' . $order->id) . ") untuk {$productSummary} total Rp " . number_format($group['total_price'], 0, ',', '.') . " telah kami terima.\nJadwal kunjungan: {$visitSchedule}.\nSilakan datang atau konfirmasi jika ada pertanyaan ya kak!");
+                            $cashierRedirect = route('cashier.index', ['branch_id' => $activeBranch->id, 'tab' => 'pesanan'], false);
+                        @endphp
+                        <div class="border rounded-3 p-3 mb-3 bg-white shadow-xs">
+                            <div class="d-flex flex-column lg:flex-row justify-content-between gap-3">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <span class="font-monospace fw-bold text-dark">{{ $order->transaction_code ?? 'Order #' . $order->id }}</span>
+                                        <span class="badge bg-warning text-dark">PENDING</span>
+                                        @if($order->payment_method === 'qris')
+                                            <span class="badge bg-info text-dark"><i class="bi bi-qr-code me-1"></i>QRIS</span>
+                                        @else
+                                            <span class="badge bg-secondary"><i class="bi bi-shop me-1"></i>Bayar di Toko</span>
+                                        @endif
+                                        @if($order->payment_status === 'paid')
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Lunas</span>
+                                        @elseif($order->payment_status === 'pending')
+                                            <span class="badge bg-warning-subtle text-dark border border-warning"><i class="bi bi-hourglass-split me-1"></i>Verifikasi Bukti Bayar</span>
+                                        @else
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Belum Bayar</span>
+                                        @endif
+                                        <span class="small text-muted ms-auto">{{ $order->created_at->format('d/m/Y H:i') }}</span>
+                                    </div>
+
+                                    <div class="row g-2 small">
+                                        <div class="col-md-4">
+                                            <div class="text-muted">Pelanggan:</div>
+                                            <div class="fw-bold text-dark">{{ $customerName }}</div>
+                                            <div class="text-muted"><i class="bi bi-telephone me-1"></i>{{ $customerPhone ?: '-' }}</div>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <div class="text-muted">Daftar Produk ({{ $group['total_qty'] }} pcs):</div>
+                                            <ul class="mb-0 ps-3 fw-semibold text-dark">
+                                                @foreach($items as $item)
+                                                    <li>{{ $item->product_name ?: ($item->frame?->name ?? $item->lens?->name ?? $item->accessory?->name ?? 'Produk') }} &times; {{ $item->quantity }} (Rp {{ number_format($item->total_price, 0, ',', '.') }})</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="text-muted">Jadwal Kunjungan:</div>
+                                            <div class="fw-semibold text-dark">{{ $visitSchedule }}</div>
+                                            <div class="fw-extrabold text-teal-800 fs-6 mt-1">Total: Rp {{ number_format($group['total_price'], 0, ',', '.') }}</div>
+                                        </div>
+                                    </div>
+
+                                    @if($order->notes || $order->payment_receipt)
+                                        <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-3 small">
+                                            @if($order->notes)
+                                                <span class="text-muted"><i class="bi bi-chat-left-text me-1"></i>{{ $order->notes }}</span>
+                                            @endif
+                                            @if($order->payment_receipt)
+                                                <a href="{{ asset('storage/' . $order->payment_receipt) }}" target="_blank" class="fw-bold text-primary text-decoration-none">
+                                                    <i class="bi bi-image me-1"></i>Lihat Bukti Transfer QRIS
+                                                </a>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <!-- Tombol Tindakan Lanjut Kasir -->
+                                <div class="d-flex flex-wrap align-items-start gap-2 pt-2 pt-lg-0">
+                                    @if($order->payment_status === 'pending')
+                                        <form action="{{ route('orders.verifyPayment', $order) }}" method="POST" class="d-inline-block">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="payment_action" value="approve">
+                                            <input type="hidden" name="redirect_to" value="{{ $cashierRedirect }}">
+                                            <button type="submit" class="btn btn-sm btn-info text-dark fw-bold">
+                                                <i class="bi bi-patch-check me-1"></i>Verifikasi Bayar
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                    <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                        data-confirm-title="ACC &amp; Selesaikan Pesanan?"
+                                        data-confirm-text="Pembayaran akan ditandai Lunas dan stok cabang akan otomatis terpotong."
+                                        data-confirm-icon="question"
+                                        data-confirm-button="Ya, ACC &amp; Selesaikan"
+                                        data-confirm-color="#167b68">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="selesai">
+                                        <input type="hidden" name="redirect_to" value="{{ $cashierRedirect }}">
+                                        <button type="submit" class="btn btn-sm btn-success fw-bold">
+                                            <i class="bi bi-check-circle me-1"></i>ACC & Selesaikan
+                                        </button>
+                                    </form>
+
+                                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#cashierEditOrderModal"
+                                        data-order-id="{{ $order->id }}"
+                                        data-planned-visit-date="{{ $order->planned_visit_date ? \Illuminate\Support\Carbon::parse($order->planned_visit_date)->format('Y-m-d') : '' }}"
+                                        data-customer-address="{{ $order->customer_address ?? $order->user?->address }}"
+                                        data-customer-phone="{{ $order->customer_phone ?? $order->user?->phone }}"
+                                        data-od-sph="{{ data_get($order->prescription, 'od.sph') }}"
+                                        data-od-cyl="{{ data_get($order->prescription, 'od.cyl') }}"
+                                        data-od-ax="{{ data_get($order->prescription, 'od.ax') }}"
+                                        data-od-pd="{{ data_get($order->prescription, 'od.pd') }}"
+                                        data-os-sph="{{ data_get($order->prescription, 'os.sph') }}"
+                                        data-os-cyl="{{ data_get($order->prescription, 'os.cyl') }}"
+                                        data-os-ax="{{ data_get($order->prescription, 'os.ax') }}"
+                                        data-os-pd="{{ data_get($order->prescription, 'os.pd') }}"
+                                        data-prescription-add="{{ data_get($order->prescription, 'add') }}">
+                                        <i class="bi bi-pencil-square me-1"></i>Resep
+                                    </button>
+
+                                    @if(!empty($cleanPhone))
+                                        <a href="https://wa.me/{{ $cleanPhone }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success fw-semibold">
+                                            <i class="bi bi-whatsapp me-1"></i>WA
+                                        </a>
+                                    @endif
+
+                                    <a href="{{ route('orders.invoice', $order) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary fw-semibold">
+                                        <i class="bi bi-printer me-1"></i>Faktur
+                                    </a>
+
+                                    <form action="{{ route('orders.updateStatus', $order) }}" method="POST" class="d-inline-block js-swal-confirm"
+                                        data-confirm-title="Batalkan Pesanan?"
+                                        data-confirm-text="Pesanan ini akan dibatalkan dan stok cabang tetap aman."
+                                        data-confirm-icon="warning"
+                                        data-confirm-button="Ya, Batalkan"
+                                        data-confirm-color="#dc2626">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="batal">
+                                        <input type="hidden" name="redirect_to" value="{{ $cashierRedirect }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">
+                                            <i class="bi bi-x-circle me-1"></i>Batal
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-check2-all fs-1 d-block mb-2 text-success"></i>
+                            Tidak ada pesanan pelanggan yang menunggu ACC di cabang {{ $activeBranch->name }}.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Resep dari Kasir -->
+<div class="modal fade" id="cashierEditOrderModal" tabindex="-1" aria-labelledby="cashierEditOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <form class="modal-content border-0 shadow" id="cashierEditOrderForm" method="POST" action="#">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="redirect_to" value="{{ route('cashier.index', ['branch_id' => $activeBranch->id, 'tab' => 'pesanan'], false) }}">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="cashierEditOrderModalLabel"><i class="bi bi-pencil-square me-2"></i>Edit Data Transaksi & Resep</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="cashier-edit-planned-visit-date" class="form-label fw-semibold">Tanggal rencana datang</label>
+                    <input type="date" class="form-control" id="cashier-edit-planned-visit-date" name="planned_visit_date">
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label for="cashier-edit-customer-address" class="form-label fw-semibold">Alamat pembeli</label>
+                        <textarea class="form-control" id="cashier-edit-customer-address" name="customer_address" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="cashier-edit-customer-phone" class="form-label fw-semibold">No. HP pembeli</label>
+                        <input type="tel" class="form-control" id="cashier-edit-customer-phone" name="customer_phone" maxlength="30">
+                    </div>
+                </div>
+                <label class="form-label fw-semibold">Data Resep Mata</label>
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle">
+                        <thead class="table-light">
+                            <tr><th></th><th>SPH</th><th>CYL</th><th>AX</th><th>PD</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach(['od' => 'OD', 'os' => 'OS'] as $eye => $label)
+                                <tr>
+                                    <th>{{ $label }}</th>
+                                    @foreach(['sph' => ['SPH', '-30', '30', '0.25'], 'cyl' => ['CYL', '-30', '30', '0.25'], 'ax' => ['AX', '0', '180', '1'], 'pd' => ['PD', '0', '100', '0.5']] as $field => [$fieldLabel, $min, $max, $step])
+                                        <td>
+                                            <input type="number" class="form-control form-control-sm text-center"
+                                                id="cashier-edit-{{ $eye }}-{{ $field }}"
+                                                name="prescription[{{ $eye }}][{{ $field }}]"
+                                                min="{{ $min }}" max="{{ $max }}" step="{{ $step }}">
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                            <tr>
+                                <th>ADD</th>
+                                <td colspan="4">
+                                    <input type="number" class="form-control form-control-sm text-center mx-auto"
+                                        id="cashier-edit-prescription-add" name="prescription[add]"
+                                        min="-30" max="30" step="0.25" style="max-width: 12rem">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 @push('scripts')
@@ -713,6 +1003,27 @@
 
         $('#btnSubmitCashier').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan Transaksi...');
     });
+
+    const cashierEditModal = document.getElementById('cashierEditOrderModal');
+    if (cashierEditModal) {
+        cashierEditModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            if (!button) return;
+
+            const orderId = button.dataset.orderId;
+            document.getElementById('cashierEditOrderForm').action = `/orders/${orderId}`;
+            document.getElementById('cashier-edit-planned-visit-date').value = button.dataset.plannedVisitDate || '';
+            document.getElementById('cashier-edit-customer-address').value = button.dataset.customerAddress || '';
+            document.getElementById('cashier-edit-customer-phone').value = button.dataset.customerPhone || '';
+
+            ['od', 'os'].forEach((eye) => {
+                ['sph', 'cyl', 'ax', 'pd'].forEach((field) => {
+                    document.getElementById(`cashier-edit-${eye}-${field}`).value = button.dataset[`${eye}${field[0].toUpperCase()}${field.slice(1)}`] || '';
+                });
+            });
+            document.getElementById('cashier-edit-prescription-add').value = button.dataset.prescriptionAdd || '';
+        });
+    }
 </script>
 @endpush
 @endsection
